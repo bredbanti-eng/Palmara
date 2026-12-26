@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { POSTS, getPost } from "@/lib/blogPosts";
+import { ALL_POSTS, livePosts, getPost } from "@/lib/blogPosts";
+
+// Checks every 30 minutes whether a new day's post should appear.
+export const revalidate = 1800;
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://palmara.in";
 
@@ -34,7 +37,7 @@ function Block({ block: [type, content] }) {
 }
 
 export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+  return ALL_POSTS.map((p) => ({ slug: p.slug }));
 }
 
 export function generateMetadata({ params }) {
@@ -62,7 +65,7 @@ export default function BlogPost({ params }) {
     publisher: { "@type": "Organization", name: "Palmara" },
     mainEntityOfPage: `${SITE}/blog/${post.slug}`,
   };
-  const others = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const others = livePosts().filter((p) => p.slug !== post.slug).slice(0, 3);
   return (
     <div className="theme-dark blog">
       <SiteHeader />

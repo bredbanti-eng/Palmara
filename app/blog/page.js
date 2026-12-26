@@ -1,7 +1,10 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import { POSTS } from "@/lib/blogPosts";
+import { livePosts } from "@/lib/blogPosts";
+
+// Checks every 30 minutes whether a new day's post should appear.
+export const revalidate = 1800;
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://palmara.in";
 
@@ -21,7 +24,7 @@ export default function BlogIndex() {
         <h1 className="blog-h1">Palmistry &amp; Kundli guides</h1>
         <p className="blog-lead">Simple, honest explainers on Hast Rekha and Vedic astrology.</p>
         <div className="blog-list">
-          {POSTS.map((p) => (
+          {livePosts().map((p) => (
             <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
               <span className="blog-meta">{p.readMins} min read</span>
               <h2>{p.title}</h2>
