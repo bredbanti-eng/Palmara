@@ -1986,6 +1986,8 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+html:has(.lx), body:has(.lx) { background: #160709; }
+
 .lx {
   --lx-bg: #160709;
   --lx-bg-2: #1f0b0f;
