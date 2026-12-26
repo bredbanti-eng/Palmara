@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import LandingMotion from "./components/LandingMotion";
@@ -15,9 +17,18 @@ const PRODUCTS = [
 
 export default function LandingPage() {
   const { lang, setLang, tr } = useLang();
+  const [switching, setSwitching] = useState(false);
+  function switchLang(next) {
+    if (next === lang || switching) return;
+    setSwitching(true);
+    setTimeout(() => {
+      setLang(next);
+      requestAnimationFrame(() => requestAnimationFrame(() => setSwitching(false)));
+    }, 220);
+  }
 
   return (
-    <div className={`lx ${lang === "hi" ? "lx-hi" : ""}`}>
+    <div className={`lx ${lang === "hi" ? "lx-hi" : ""} ${switching ? "is-switching" : ""}`}>
       <LandingMotion />
 
       <header className="lx-header">
@@ -25,11 +36,12 @@ export default function LandingPage() {
           <Link href="/" className="lx-wordmark" aria-label={tr("brand")}>
             {tr("brand")}
           </Link>
-          <div className="lx-lang" role="group" aria-label="Language">
-            <button type="button" className={lang === "en" ? "active" : ""} aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+          <div className={`lx-lang ${lang === "hi" ? "is-hi" : ""}`} role="group" aria-label="Language">
+            <span className="lx-lang-pill" aria-hidden="true" />
+            <button type="button" className={lang === "en" ? "active" : ""} aria-pressed={lang === "en"} onClick={() => switchLang("en")}>
               English
             </button>
-            <button type="button" className={lang === "hi" ? "active" : ""} aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>
+            <button type="button" className={lang === "hi" ? "active" : ""} aria-pressed={lang === "hi"} onClick={() => switchLang("hi")}>
               हिंदी
             </button>
           </div>

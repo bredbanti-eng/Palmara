@@ -239,6 +239,7 @@ export default function HandScroll() {
     <div ref={trackRef} className="hs-track">
       <div className="hs-stage">
         <canvas role="img" aria-label={tr("hs_canvas_label")} />
+        <div className="hs-texts">
         <section className="hs-copy" data-hs="c0">
           <h1>{tr("landing_headline")}</h1>
           <p>{tr("hs_c0_body")}</p>
@@ -260,6 +261,7 @@ export default function HandScroll() {
           <Link className="lx-btn" href="/get-reading">{tr("landing_cta")}</Link>
         </section>
         <div className="hs-hint" data-hs="hint">{tr("hs_hint")}</div>
+        </div>
         <div className="hs-progress" data-hs="prog" aria-hidden="true">
           <span /><span /><span /><span />
         </div>

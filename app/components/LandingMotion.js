@@ -2,11 +2,13 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { useRouter } from "next/navigation";
 
 // Landing-page-only motion: smooth wheel scrolling (Lenis), reveal-on-scroll,
 // a light parallax on the hero photo, and the header turning solid on scroll.
 // Everything is undone on unmount so other pages keep native scrolling.
 export default function LandingMotion() {
+  const router = useRouter();
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
@@ -106,6 +108,16 @@ export default function LandingMotion() {
 
     // in-page anchor links glide instead of jumping
     function onClick(e) {
+      const page = e.target.closest('a[href^="/"]');
+      if (page && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0 && page.getAttribute("href") !== "/") {
+        e.preventDefault();
+        const href = page.getAttribute("href");
+        const lx = document.querySelector(".lx");
+        if (reduce || !lx) return router.push(href);
+        lx.classList.add("is-leaving");
+        setTimeout(() => router.push(href), 320);
+        return;
+      }
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
       const target = document.querySelector(a.getAttribute("href"));
@@ -114,19 +126,19 @@ export default function LandingMotion() {
       if (lenis) lenis.scrollTo(target, { offset: -70 });
       else target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     }
-    document.addEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
 
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
       lenis?.destroy();
       window.removeEventListener("scroll", nativeScroll);
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("resize", onResize);
       root.classList.remove("lx-js");
     };
-  }, []);
+  }, [router]);
 
   return null;
 }
