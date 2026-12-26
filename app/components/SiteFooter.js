@@ -22,13 +22,20 @@ const GLYPH = {
   x: <path d="M4 4l6.8 9.1L4.3 20h1.6l5.6-6 4.5 6H20l-7.1-9.6L19 4h-1.6l-5.2 5.6L8 4z" fill="currentColor" stroke="none" />,
 };
 
-export default function SiteFooter() {
+export default function SiteFooter({ creators = false }) {
   const { lang, tr } = useLang();
   return (
     <footer className="site-footer">
       <div className="wrap">
         <div className="footer-top">
           <nav className="footer-links" aria-label="Footer">
+            {creators && (
+              <>
+                <Link href="/creators">{lang === "hi" ? "रील आइडिया" : "Reel ideas"}</Link>
+                <Link href="/creators/terms">{lang === "hi" ? "क्रिएटर की शर्तें" : "Creator terms"}</Link>
+                <Link href="/sample-report">{lang === "hi" ? "सैंपल रिपोर्ट" : "Sample report"}</Link>
+              </>
+            )}
             <Link href="/blog">{lang === "hi" ? "ब्लॉग" : "Blog"}</Link>
             <Link href="/about">{lang === "hi" ? "हमारे बारे में" : "About"}</Link>
             <Link href="/terms">{lang === "hi" ? "नियम एवं शर्तें" : "Terms & Conditions"}</Link>
