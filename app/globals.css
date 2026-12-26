@@ -1981,6 +1981,19 @@ footer.wrap a:hover {
   animation-delay: 0.35s;
 }
 
+/* Palmara dark-theme tokens, available on every page (buttons/links outside the homepage use them too) */
+:root {
+  --lx-bg: #160709;
+  --lx-bg-2: #1f0b0f;
+  --lx-panel: rgba(255, 240, 210, 0.04);
+  --lx-line: rgba(246, 215, 122, 0.16);
+  --lx-gold: #f6d77a;
+  --lx-gold-2: #d9a63a;
+  --lx-cream: #fbf1dc;
+  --lx-muted: #cdb991;
+  --lx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 /* ===== Landing page (dark maroon + gold) ===== */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -2431,3 +2444,5 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 
 .lx-scrollcue { transition: opacity 0.4s ease; }
 .theme-dark .honesty-note { background: rgba(44, 106, 72, 0.18); border: 1px solid rgba(44, 106, 72, 0.5); color: #d9e8dc; }
+/* gold buttons keep dark text everywhere (page link styles must not override it) */
+.theme-dark a.lx-btn, .theme-dark .lx-btn, .legal-page .legal a.lx-btn, .blog-article a.lx-btn { color: #4a0d16; text-decoration: none; }
