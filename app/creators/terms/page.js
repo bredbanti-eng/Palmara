@@ -1,8 +1,9 @@
+"use client";
+
 import SiteHeader from "../../components/SiteHeader";
+import { useLang } from "../../components/LangProvider";
 
-export const metadata = { title: "Creator terms | Palmara", robots: { index: false, follow: false } };
-
-const TERMS = [
+const EN = [
   ["Who can join", "You must be 18 or older, and own or manage the page you post from."],
   ["Commission", "You keep 100% of the ₹99 reading on your first 10 valid sales, then 20% of every reading sold. The ₹29 add-on is not included."],
   ["Valid sale", "A valid sale is a paid order made through your link. Refunded, cancelled and fake orders, and orders you place yourself, don't count."],
@@ -22,22 +23,43 @@ const TERMS = [
   ["Ending the deal", "Either of us can end this with 7 days' notice. You will still be paid for valid sales made until then."],
   ["If terms are broken", "We may pause your link and hold payment for the affected sales while we check. We will tell you why."],
 ];
+const HI = [
+  ["कौन जुड़ सकता है", "आपकी उम्र 18 साल या उससे ज़्यादा हो, और जिस पेज से आप पोस्ट करते हैं वह आपका हो या आप उसे संभालते हों।"],
+  ["कमीशन", "आपकी पहली 10 मान्य बिक्री पर ₹99 की रीडिंग का 100% आपका है। उसके बाद हर रीडिंग की बिक्री पर 20%। ₹29 का ऐड-ऑन इसमें शामिल नहीं है।"],
+  ["मान्य बिक्री", "मान्य बिक्री वह पेड ऑर्डर है जो आपके लिंक से आया हो। रिफ़ंड, कैंसल या फ़र्ज़ी ऑर्डर, और आपके खुद के ऑर्डर नहीं गिने जाते।"],
+  ["ट्रैकिंग", "हम आपको एक अलग Palmara लिंक और एक पेज देते हैं, जहाँ आप अपनी बिक्री देख सकते हैं।"],
+  ["पेमेंट", "हम हर हफ़्ते पिछले हफ़्ते की मान्य बिक्री का पेमेंट UPI से करते हैं। बाद में किसी ऑर्डर का रिफ़ंड हुआ, तो उसे अगले पेमेंट में एडजस्ट करेंगे।"],
+  ["स्क्रिप्ट", "हमारी लाइब्रेरी से एक स्क्रिप्ट चुनें। अंदाज़ आपका हो सकता है, पर कृपया तथ्य न बदलें।"],
+  ["रिव्यू", "पोस्ट करने से पहले हमें ड्राफ़्ट भेजें। हम 24 घंटे के अंदर जवाब देते हैं।"],
+  ["समय सीमा", "डील पक्की होने के 3 दिन के अंदर पोस्ट करें। हमारे रिव्यू का समय इसमें नहीं गिना जाता।"],
+  ["पोस्ट करने के बाद", "उसी दिन हमें लाइव लिंक भेजें।"],
+  ["ऑटो-रिप्लाई", "ऐसा ऑटोमैटिक रिप्लाई लगाएँ कि LINK कमेंट करने वाले हर व्यक्ति को आपका अपना Palmara लिंक मिले। जब तक रील लाइव है, इसे चालू रखें।"],
+  ["रील बनाए रखना", "90 दिन तक रील को डिलीट, आर्काइव या छिपाएँ नहीं। ऐसा करने पर आपकी पहली 10 बिक्री पर 100% की जगह 20% मिलेगा, और हम अंतर एडजस्ट करेंगे।"],
+  ["विज्ञापन की जानकारी", "Instagram का \"Paid partnership\" लेबल चालू करें।"],
+  ["सच्चा कंटेंट", "Palmara आज़माने की बात तभी कहें जब आपने सच में रीडिंग ली हो। वरना सैंपल रिपोर्ट दिखाएँ। नकली रिव्यू या रिएक्शन कभी इस्तेमाल न करें।"],
+  ["क्या मना है", "नतीजों या पक्की भविष्यवाणी का वादा न करें, मृत्यु, बीमारी या तलाक का डर न दिखाएँ, लोगों को स्पैम न करें, और अपने ही लिंक से न खरीदें।"],
+  ["कंटेंट का इस्तेमाल", "हम आपको क्रेडिट देकर आपकी रील Palmara के पेजों पर दोबारा पोस्ट कर सकते हैं। पेड विज्ञापन में इस्तेमाल करने से पहले आपसे पूछेंगे।"],
+  ["फ़ॉलोअर्स की प्राइवेसी", "फ़ॉलोअर्स से हथेली की फ़ोटो, जन्म की जानकारी या पेमेंट की जानकारी कभी न माँगें। उन्हें palmara.in पर भेजें।"],
+  ["डील खत्म करना", "हम में से कोई भी 7 दिन का नोटिस देकर इसे खत्म कर सकता है। तब तक की मान्य बिक्री का पेमेंट आपको मिलेगा।"],
+  ["शर्तें टूटने पर", "जाँच के दौरान हम आपका लिंक रोक सकते हैं और उससे जुड़ी बिक्री का पेमेंट रोककर रख सकते हैं। हम आपको कारण बताएँगे।"],
+];
 
 export default function CreatorTerms() {
+  const hi = useLang().lang === "hi";
   return (
     <div className="theme-dark legal-page">
       <SiteHeader />
       <main className="wrap wrap-narrow legal">
-        <h1>Creator terms</h1>
-        <p className="updated">Last updated: 26 December 2026</p>
-        <p>These terms apply when you promote Palmara as a creator. To accept them, reply &quot;I agree&quot; to our email.</p>
-        {TERMS.map(([title, text], i) => (
+        <h1>{hi ? "क्रिएटर की शर्तें" : "Creator terms"}</h1>
+        <p className="updated">{hi ? "आखिरी अपडेट: 26 दिसंबर 2026" : "Last updated: 26 December 2026"}</p>
+        <p>{hi ? 'ये शर्तें तब लागू होती हैं जब आप क्रिएटर के तौर पर Palmara का प्रचार करते हैं। मंज़ूर हों, तो हमारे ईमेल पर "I agree" लिखकर जवाब दें।' : 'These terms apply when you promote Palmara as a creator. To accept them, reply "I agree" to our email.'}</p>
+        {(hi ? HI : EN).map(([title, text], i) => (
           <section key={title}>
             <h2>{i + 1}. {title}</h2>
             <p>{text}</p>
           </section>
         ))}
-        <p>Questions? Write to hello@palmara.in.</p>
+        <p>{hi ? "कोई सवाल? hello@palmara.in पर लिखें।" : "Questions? Write to hello@palmara.in."}</p>
       </main>
     </div>
   );

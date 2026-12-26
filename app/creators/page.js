@@ -2,14 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import SiteHeader from "../components/SiteHeader";
+import { useLang } from "../components/LangProvider";
+import { FILTERS, TEXT } from "./text";
 import s from "./creators.module.css";
 
 const KEY = "palmara-creator-code";
-const FILTERS = [
-  ["page", "Your page", { couple: "Couple", comedy: "Comedy", shayari: "Shayari", astrology: "Astrology", bhakti: "Bhakti", students: "Students" }],
-  ["style", "Reel style", { camera: "On camera", voice: "Voice-over", text: "Text only" }],
-  ["length", "Length", { 15: "15 sec", 30: "30 sec", 60: "60 sec" }],
-];
 const LANGS = [["hi", "Hinglish"], ["en", "English"]];
 const store = {
   get: () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } },
@@ -21,6 +19,8 @@ export default function CreatorsPage() {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { lang } = useLang();
+  const t = TEXT[lang];
 
   async function open(value) {
     setBusy(true);
@@ -28,12 +28,11 @@ export default function CreatorsPage() {
     try {
       const res = await fetch("/api/creators", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: value }) });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
+      if (!res.ok) { store.set(""); setError(res.status === 401 ? "wrong" : "failed"); setBusy(false); return; }
       store.set(value);
       setData(json);
-    } catch (err) {
-      store.set("");
-      setError(err.message || "Something went wrong. Please try again.");
+    } catch {
+      setError("failed");
     }
     setBusy(false);
   }
@@ -41,17 +40,17 @@ export default function CreatorsPage() {
 
   return (
     <div className="theme-dark">
-      <header className="site-header"><div className="wrap header-inner"><Link href="/" className="wordmark">Palmara</Link></div></header>
+      <SiteHeader />
       <main className={`wrap ${s.main}`}>
         {data ? <Library data={data} onExit={() => { store.set(""); setData(null); setCode(""); }} /> : (
           <form className={s.gate} onSubmit={(e) => { e.preventDefault(); if (code.trim()) open(code.trim()); }}>
-            <h1>Palmara creators</h1>
-            <p>Enter the access code we sent you to open your script library.</p>
-            <label htmlFor="code">Access code</label>
+            <h1>{t.gateTitle}</h1>
+            <p>{t.gateText}</p>
+            <label htmlFor="code">{t.code}</label>
             <input id="code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby="code-error" />
-            <button className="lx-btn" disabled={busy}>{busy ? "Opening…" : "Open library"}</button>
-            <p id="code-error" role="alert" className={s.error}>{error}</p>
-            <p className={s.small}>No code yet? Write to hello@palmara.in.</p>
+            <button className="lx-btn" disabled={busy}>{busy ? t.opening : t.open}</button>
+            <p id="code-error" role="alert" className={s.error}>{error && t[error]}</p>
+            <p className={s.small}>{t.noCode}</p>
           </form>
         )}
       </main>
@@ -62,6 +61,8 @@ export default function CreatorsPage() {
 function Library({ data, onExit }) {
   const { creator, scripts } = data;
   const [filters, setFilters] = useState({ page: "", style: "", length: "" });
+  const { lang: site } = useLang();
+  const t = TEXT[site];
   const [lang, setLang] = useState("hi");
   const [picked, setPicked] = useState(null);
   const found = useMemo(() => scripts.filter((x) =>
@@ -75,19 +76,19 @@ function Library({ data, onExit }) {
   return (
     <>
       <div className={s.top}>
-        <h1>Hi {creator.name}, pick your script</h1>
-        <button type="button" className={s.plain} onClick={onExit}>Log out</button>
+        <h1>{t.hello(creator.name)}</h1>
+        <button type="button" className={s.plain} onClick={onExit}>{t.logout}</button>
       </div>
-      <p className={s.lead}>Tell us about your page and we&apos;ll show the scripts that fit.</p>
+      <p className={s.lead}>{t.lead}</p>
       {FILTERS.map(([key, label, options]) => (
-        <Choice key={key} label={label} value={filters[key]} options={[["", "Any"], ...Object.entries(options)]} onChange={(v) => setFilters({ ...filters, [key]: v })} />
+        <Choice key={key} label={label[site]} value={filters[key]} options={[["", t.any], ...Object.entries(options).map(([v, o]) => [v, o[site]])]} onChange={(v) => setFilters({ ...filters, [key]: v })} />
       ))}
-      <h2 className={s.count} aria-live="polite">{found.length === 1 ? "1 script fits" : `${found.length} scripts fit`}</h2>
-      {found.length === 0 && <p>Nothing matches all three. Set one of them to &quot;Any&quot; to see more.</p>}
+      <h2 className={s.count} aria-live="polite">{t.fit(found.length)}</h2>
+      {found.length === 0 && <p>{t.none}</p>}
       <div className={s.cards}>
         {found.map((x) => (
           <button type="button" key={x.id} className={s.card} onClick={() => pick(x.id)}>
-            <span className={s.meta}>{x.length} sec · {x.pages.map((p) => FILTERS[0][2][p]).join(", ")}</span>
+            <span className={s.meta}>{FILTERS[2][2][x.length][site]} · {x.pages.map((p) => FILTERS[0][2][p][site]).join(", ")}</span>
             <strong>{x.title}</strong>
             <span>&ldquo;{x.lines[0][1]}&rdquo;</span>
           </button>
@@ -108,24 +109,26 @@ function Choice({ label, value, options, onChange }) {
 }
 
 function Script({ x, lang, setLang, creator, onBack }) {
+  const { lang: site } = useLang();
+  const t = TEXT[site];
   const say = lang === "hi" ? 1 : 2;
   const link = creator.link || "[your Palmara link]";
   const text = x.lines.map((l, i) => `${i + 1}. ${l[say]}\n   Show: ${l[0]}`).join("\n\n");
   const reply = `Here's your Palmara link: ${link}`;
   return (
     <article className={s.script}>
-      <button type="button" className={s.plain} onClick={onBack}>← All scripts</button>
+      <button type="button" className={s.plain} onClick={onBack}>← {t.all}</button>
       <h1>{x.title}</h1>
-      <p className={s.meta}>{x.length} sec · {x.styles.map((v) => FILTERS[1][2][v]).join(", ")}</p>
+      <p className={s.meta}>{FILTERS[2][2][x.length][site]} · {x.styles.map((v) => FILTERS[1][2][v][site]).join(", ")}</p>
       {x.note && <p className={s.note}>{x.note}</p>}
-      <Choice label="Language" value={lang} options={LANGS} onChange={setLang} />
+      <Choice label={t.scriptLang} value={lang} options={LANGS} onChange={setLang} />
       <div className={s.block}>
-        <div className={s.blockHead}><h2>Script</h2><Copy text={text} /></div>
-        <ol>{x.lines.map((l, i) => <li key={i}><p>{l[say]}</p><span>Show: {l[0]}</span></li>)}</ol>
+        <div className={s.blockHead}><h2>{t.script}</h2><Copy text={text} /></div>
+        <ol>{x.lines.map((l, i) => <li key={i}><p>{l[say]}</p><span>{t.show}: {l[0]}</span></li>)}</ol>
       </div>
-      <Box title="Caption" text={`${x.caption}\n\nPaid partnership with @thepalmara`} />
-      <Box title="Auto-reply when someone comments LINK" text={reply} />
-      <Box title="Tell us your pick" text={`We picked "${x.title}" (${x.length} sec, ${lang === "hi" ? "Hinglish" : "English"}).`} hint="Copy this and reply to our email, so we know what's coming." />
+      <Box title={t.caption} text={`${x.caption}\n\nPaid partnership with @thepalmara`} />
+      <Box title={t.auto} text={reply} />
+      <Box title={t.pick} text={`We picked "${x.title}" (${x.length} sec, ${lang === "hi" ? "Hinglish" : "English"}).`} hint={t.pickHint} />
       <Steps creator={creator} />
     </article>
   );
@@ -142,7 +145,8 @@ function Box({ title, text, hint }) {
 }
 
 function Copy({ text }) {
-  const [state, setState] = useState("Copy");
+  const t = TEXT[useLang().lang];
+  const [state, setState] = useState("copy");
   async function copy() {
     let ok = true;
     try { await navigator.clipboard.writeText(text); } catch {
@@ -153,29 +157,23 @@ function Copy({ text }) {
       ok = document.execCommand("copy");
       el.remove();
     }
-    setState(ok ? "Copied" : "Select and copy");
-    setTimeout(() => setState("Copy"), 1800);
+    setState(ok ? "copied" : "manual");
+    setTimeout(() => setState("copy"), 1800);
   }
-  return <button type="button" className={s.copy} onClick={copy}>{state}</button>;
+  return <button type="button" className={s.copy} onClick={copy}>{t[state]}</button>;
 }
 
 function Steps({ creator }) {
+  const t = TEXT[useLang().lang];
   return (
     <section className={s.steps}>
-      <h2>From script to payment</h2>
-      <ol>
-        <li>Pick a script and tell us which one.</li>
-        <li>Make the reel in your style. Don&apos;t change the facts.</li>
-        <li>Send us the draft. We review it within 24 hours.</li>
-        <li>Set up the LINK auto-reply with your own link, and test it once.</li>
-        <li>Post within 3 days of confirming the deal, with the &quot;Paid partnership&quot; label on.</li>
-        <li>Send us the live link the same day.</li>
-      </ol>
-      <p className={s.small}>Only say &quot;I tried it&quot; if you really took a Palmara reading. Otherwise, show the <Link href="/sample-report">sample report</Link>.</p>
+      <h2>{t.stepsTitle}</h2>
+      <ol>{t.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+      <p className={s.small}>{t.honest} <Link href="/sample-report">{t.sample}</Link></p>
       <p className={s.links}>
-        {creator.link && <a href={creator.link} target="_blank" rel="noopener noreferrer">Your Palmara link</a>}
-        {creator.dashboard && <a href={creator.dashboard} target="_blank" rel="noopener noreferrer">Track your sales</a>}
-        <Link href="/creators/terms">Terms</Link>
+        {creator.link && <a href={creator.link} target="_blank" rel="noopener noreferrer">{t.link}</a>}
+        {creator.dashboard && <a href={creator.dashboard} target="_blank" rel="noopener noreferrer">{t.track}</a>}
+        <Link href="/creators/terms">{t.terms}</Link>
       </p>
     </section>
   );
