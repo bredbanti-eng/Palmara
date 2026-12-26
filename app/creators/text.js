@@ -1,12 +1,16 @@
 const o = (en, hi) => ({ en, hi });
 
-export const PAGES = { couple: o("Couple", "कपल"), comedy: o("Comedy", "कॉमेडी"), students: o("Students", "स्टूडेंट्स"), astrology: o("Astrology", "ज्योतिष"), bhakti: o("Bhakti", "भक्ति") };
+export const TOPICS = {
+  love: o("Love", "प्यार"), career: o("Career", "करियर"), business: o("Business", "बिज़नेस"), padhai: o("Padhai", "पढ़ाई"), health: o("Health", "सेहत"),
+  family: o("Family & friends", "परिवार और दोस्त"), astrology: o("Astrology", "ज्योतिष"), bhakti: o("Bhakti", "भक्ति"),
+};
 
 export const TEXT = {
   en: {
     title: "Pick your reel idea",
     lead: "We give you the problem and the plot. You write it your way.",
-    page: "Your page", any: "Any",
+    topic: "Topic", any: "All",
+    healthNote: "Keep this about habits and moods. Never say a palm can show or cure an illness. For anything medical, people should see a doctor.",
     fit: (n) => (n === 1 ? "1 idea" : `${n} ideas`),
     all: "All ideas", problem: "The problem", plot: "The plot", linkIn: "How LINK comes in",
     feelTitle: "How your reel should feel",
@@ -35,7 +39,8 @@ export const TEXT = {
   hi: {
     title: "अपनी रील का आइडिया चुनें",
     lead: "समस्या और कहानी हम देते हैं। उसे अपने अंदाज़ में आप लिखें।",
-    page: "आपका पेज", any: "कोई भी",
+    topic: "विषय", any: "सभी",
+    healthNote: "इसे आदतों और मूड तक ही रखें। कभी न कहें कि हथेली से बीमारी का पता चलता है या इलाज होता है। सेहत की किसी भी परेशानी के लिए डॉक्टर के पास जाएँ।",
     fit: (n) => (n === 1 ? "1 आइडिया" : `${n} आइडिया`),
     all: "सभी आइडिया", problem: "समस्या", plot: "कहानी", linkIn: "LINK कैसे आएगा",
     feelTitle: "आपकी रील कैसी लगनी चाहिए",

@@ -6,7 +6,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { useLang } from "../components/LangProvider";
 import { IDEAS } from "./ideas";
-import { PAGES, TEXT } from "./text";
+import { TOPICS, TEXT } from "./text";
 import s from "./creators.module.css";
 
 const KEY = "palmara-creator-link";
@@ -14,10 +14,10 @@ const KEY = "palmara-creator-link";
 export default function CreatorsPage() {
   const { lang: site } = useLang();
   const t = TEXT[site];
-  const [page, setPage] = useState("");
+  const [topic, setTopic] = useState("");
   const [link, setLink] = useState("");
   const [picked, setPicked] = useState(null);
-  const found = IDEAS.filter((x) => !page || x.pages.includes(page));
+  const found = IDEAS.filter((x) => !topic || x.topics.includes(topic));
   const idea = IDEAS.find((x) => x.id === picked);
 
   useEffect(() => { try { setLink(localStorage.getItem(KEY) || ""); } catch {} }, []);
@@ -32,12 +32,12 @@ export default function CreatorsPage() {
           <>
             <h1>{t.title}</h1>
             <p className={s.lead}>{t.lead}</p>
-            <Choice label={t.page} value={page} options={[["", t.any], ...Object.entries(PAGES).map(([v, name]) => [v, name[site]])]} onChange={setPage} />
+            <Choice label={t.topic} value={topic} options={[["", t.any], ...Object.entries(TOPICS).map(([v, name]) => [v, name[site]])]} onChange={setTopic} />
             <h2 className={s.count} aria-live="polite">{t.fit(found.length)}</h2>
             <div className={s.cards}>
               {found.map((x) => (
                 <button type="button" key={x.id} className={s.card} onClick={() => pick(x.id)}>
-                  <span className={s.meta}>{x.pages.map((p) => PAGES[p][site]).join(", ")}</span>
+                  <span className={s.meta}>{x.topics.map((p) => TOPICS[p][site]).join(", ")}</span>
                   <strong>{x.title[site]}</strong>
                   <span>{x.problem[site]}</span>
                 </button>
@@ -69,7 +69,8 @@ function Idea({ x, link, setLink, onBack }) {
     <article className={s.script}>
       <button type="button" className={s.plain} onClick={onBack}>← {t.all}</button>
       <h1>{x.title[site]}</h1>
-      <p className={s.meta}>{x.pages.map((p) => PAGES[p][site]).join(", ")}</p>
+      <p className={s.meta}>{x.topics.map((p) => TOPICS[p][site]).join(", ")}</p>
+      {x.topics.includes("health") && <p className={s.note}>{t.healthNote}</p>}
       <div className={s.block}>
         <h2>{t.problem}</h2>
         <p className={s.text}>{x.problem[site]}</p>
