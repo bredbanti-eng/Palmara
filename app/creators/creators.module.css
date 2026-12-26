@@ -5,7 +5,8 @@
 .gate { max-width: 440px; display: grid; gap: 14px; }
 .gate label { font-weight: 600; margin-top: 8px; }
 .gate input { font: 600 1.15rem var(--sans); letter-spacing: 0.06em; min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(246, 215, 122, 0.4); background: rgba(255, 255, 255, 0.05); color: #fbf1dc; }
-.gate button { border: 0; cursor: pointer; }
+.gate button { border: 0; cursor: pointer; background: #f6d77a; color: #4a0d16; }
+.gate button:hover { background: #ffe39a; }
 .gate p { margin: 0; }
 .error { color: #ffb4a2; min-height: 1.6em; }
 .small { font-size: 0.95rem; color: #cdb991; }

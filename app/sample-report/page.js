@@ -29,7 +29,7 @@ export default function SampleReport() {
           </section>
         ))}
         <p>Palm reading is a tradition for reflection, not a scientifically proven prediction.</p>
-        <p><Link href="/get-reading" className="lx-btn">Get My Reading</Link></p>
+        <p><Link href="/get-reading" className="lx-btn" style={{ background: "#f6d77a", color: "#4a0d16" }}>Get My Reading</Link></p>
       </main>
     </div>
   );
