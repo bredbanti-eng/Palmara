@@ -7,7 +7,7 @@ import { useLang } from "../components/LangProvider";
 export default function GetReadingPage() {
   const { tr } = useLang();
   return (
-    <>
+    <div className="theme-dark">
       <SiteHeader />
       <main className="wrap wrap-narrow" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-12)" }}>
         <PalmUploader />
@@ -17,6 +17,6 @@ export default function GetReadingPage() {
         <span>© 2026 {tr("brand")}</span>
         <a href="mailto:hello@palmara.in">{tr("nav_contact")}</a>
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import PalmaraIcon from "./PalmaraIcon";
 import { useLang } from "./LangProvider";
 
 export default function SiteHeader() {
@@ -10,7 +9,6 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="wrap header-inner">
         <Link href="/" className="wordmark">
-          <PalmaraIcon size={28} />
           {tr("brand")}
         </Link>
         <div className="lang-toggle" role="group" aria-label="Language">

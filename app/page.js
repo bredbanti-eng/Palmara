@@ -6,6 +6,7 @@ import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import LandingMotion from "./components/LandingMotion";
 import HandScroll from "./components/HandScroll";
+import { KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
 import { useLang } from "./components/LangProvider";
 
 const PRODUCTS = [
@@ -100,6 +101,10 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <KundliSection />
+        <InsideReport />
+        <HandQuiz />
+
         {/* HOW IT WORKS */}
         <section className="lx-section">
           <div className="wrap">
@@ -120,6 +125,10 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        <WhyPalmara />
+        <Reviews />
+        <Faq />
 
         {/* FINAL CTA */}
         <section className="lx-final">
