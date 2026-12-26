@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import CreatorMotion from "../components/CreatorMotion";
 import { useLang } from "../components/LangProvider";
 import { IDEAS } from "./ideas";
-import { TOPICS, TEXT } from "./text";
+import { NOTES, TOPICS, TEXT } from "./text";
 import s from "./creators.module.css";
 
 const KEY = "palmara-creator-link";
@@ -22,12 +23,20 @@ export default function CreatorsPage() {
 
   useEffect(() => { try { setLink(localStorage.getItem(KEY) || ""); } catch {} }, []);
   function saveLink(v) { setLink(v); try { localStorage.setItem(KEY, v); } catch {} }
-  function pick(id) { setPicked(id); window.scrollTo({ top: 0 }); }
+  // Open an idea at its top; go back to where the list was.
+  const listY = useRef(0);
+  function pick(id) { if (id) listY.current = window.scrollY; setPicked(id); }
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    window.scrollTo({ top: picked ? 0 : listY.current, behavior: "instant" });
+  }, [picked]);
 
   return (
     <div className="theme-dark">
       <SiteHeader />
-      <main className={`wrap ${s.main}`}>
+      <CreatorMotion view={`${site}|${topic}|${picked}`} />
+      <main key={`${site}|${picked}`} className={`wrap ${s.main} ${s.enter}`}>
         {idea ? <Idea x={idea} link={link} setLink={saveLink} onBack={() => pick(null)} /> : (
           <>
             <h1>{t.title}</h1>
@@ -36,7 +45,7 @@ export default function CreatorsPage() {
             <h2 className={s.count} aria-live="polite">{t.fit(found.length)}</h2>
             <div className={s.cards}>
               {found.map((x) => (
-                <button type="button" key={x.id} className={s.card} onClick={() => pick(x.id)}>
+                <button type="button" key={x.id} data-card3d className={s.card} onClick={() => pick(x.id)}>
                   <span className={s.meta}>{x.topics.map((p) => TOPICS[p][site]).join(", ")}</span>
                   <strong>{x.title[site]}</strong>
                   <span>{x.problem[site]}</span>
@@ -70,16 +79,16 @@ function Idea({ x, link, setLink, onBack }) {
       <button type="button" className={s.plain} onClick={onBack}>← {t.all}</button>
       <h1>{x.title[site]}</h1>
       <p className={s.meta}>{x.topics.map((p) => TOPICS[p][site]).join(", ")}</p>
-      {x.topics.includes("health") && <p className={s.note}>{t.healthNote}</p>}
-      <div className={s.block}>
+      {NOTES[x.topics[0]] && <p className={s.note}>{NOTES[x.topics[0]][site]}</p>}
+      <div className={s.block} data-reveal>
         <h2>{t.problem}</h2>
         <p className={s.text}>{x.problem[site]}</p>
       </div>
-      <div className={s.block}>
+      <div className={s.block} data-reveal>
         <h2>{t.plot}</h2>
         <ol>{x.plot.map((l) => <li key={l.en}><p>{l[site]}</p></li>)}</ol>
       </div>
-      <div className={s.block}>
+      <div className={s.block} data-reveal>
         <h2>{t.linkIn}</h2>
         <p className={s.text}>{x.link[site]}</p>
       </div>
@@ -96,7 +105,7 @@ function Idea({ x, link, setLink, onBack }) {
 function Feel() {
   const t = TEXT[useLang().lang];
   return (
-    <section className={s.steps}>
+    <section className={s.steps} data-reveal>
       <h2>{t.feelTitle}</h2>
       <ul>{t.feel.map((x) => <li key={x}>{x}</li>)}</ul>
     </section>
@@ -105,7 +114,7 @@ function Feel() {
 
 function Box({ title, text, hint, children }) {
   return (
-    <div className={s.block}>
+    <div className={s.block} data-reveal>
       <div className={s.blockHead}><h2>{title}</h2><Copy text={text} /></div>
       {hint && <p className={s.small}>{hint}</p>}
       {children}
@@ -136,7 +145,7 @@ function Copy({ text }) {
 function Steps() {
   const t = TEXT[useLang().lang];
   return (
-    <section className={s.steps}>
+    <section className={s.steps} data-reveal>
       <h2>{t.stepsTitle}</h2>
       <ol>{t.steps.map((x) => <li key={x}>{x}</li>)}</ol>
       <p className={s.small}>{t.honest} <Link href="/sample-report">{t.sample}</Link></p>

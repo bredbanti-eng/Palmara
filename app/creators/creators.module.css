@@ -1,4 +1,4 @@
-.main { padding-top: 48px; padding-bottom: 96px; color: #ead9ac; font-size: 1.05rem; line-height: 1.6; }
+.main { --lx-ease: cubic-bezier(0.22, 1, 0.36, 1); padding-top: 48px; padding-bottom: 96px; color: #ead9ac; font-size: 1.05rem; line-height: 1.6; }
 .main h1 { font-family: var(--serif); font-weight: 400; color: #fbf1dc; font-size: clamp(1.8rem, 1.4rem + 2vw, 2.8rem); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
 .main h2 { font-family: var(--serif); font-weight: 400; color: #f6d77a; font-size: 1.3rem; margin: 0; }
 .main button:focus-visible, .main input:focus-visible, .main a:focus-visible { outline: 3px solid #f6d77a; outline-offset: 3px; }
@@ -11,7 +11,7 @@
 .choice button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(246, 215, 122, 0.35); background: none; color: #ead9ac; font: 500 1rem var(--sans); cursor: pointer; }
 .choice button[aria-pressed="true"] { background: #f6d77a; border-color: #f6d77a; color: #4a0d16; font-weight: 700; }
 .main .count { margin: 32px 0 16px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.cards { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 22px; border-radius: 18px; border: 1px solid rgba(246, 215, 122, 0.2); background: rgba(255, 240, 210, 0.04); color: #ead9ac; font: 400 1rem/1.5 var(--sans); cursor: pointer; }
 .card:hover { border-color: rgba(246, 215, 122, 0.6); }
 .card strong { font: 400 1.35rem/1.25 var(--serif); color: #fbf1dc; }
@@ -32,3 +32,8 @@
 .steps li { margin-bottom: 8px; }
 .steps a { color: #f6d77a; }
 @media (max-width: 560px) { .main { padding-top: 32px; } .choice { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 18px; } .block { padding: 18px; } }
+.enter { animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes enter { from { opacity: 0; } }
+.card { transition: border-color 0.25s, background 0.25s; }
+.card:hover { background: rgba(255, 240, 210, 0.08); }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } }

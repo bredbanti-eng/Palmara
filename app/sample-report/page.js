@@ -3,6 +3,7 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import CreatorMotion from "../components/CreatorMotion";
 import { useLang } from "../components/LangProvider";
 import { REPORT_SECTIONS } from "@/lib/reportSections";
 
@@ -31,12 +32,13 @@ export default function SampleReport() {
   return (
     <div className="theme-dark legal-page">
       <SiteHeader />
+      <CreatorMotion />
       <main className="wrap wrap-narrow legal">
         <h1>{hi ? "सैंपल रिपोर्ट" : "Sample report"}</h1>
         <p><strong>{hi ? "यह एक सैंपल है, किसी असली ग्राहक की रीडिंग नहीं।" : "This is a sample, not a real customer's reading."}</strong> {hi ? "हमने इसे यह दिखाने के लिए लिखा है कि Palmara रिपोर्ट कैसी दिखती है। असली रिपोर्ट इससे लंबी होती है।" : "We wrote it to show what a Palmara report looks like. It is shorter than a real one."}</p>
         <p className="updated">{hi ? "सैंपल हाथ: पृथ्वी तत्व, मुड़ी हुई हृदय रेखा, सीधी मस्तिष्क रेखा" : "Sample hand: Earth type, curved heart line, straight head line"}</p>
         {REPORT_SECTIONS.map((sec) => (
-          <section key={sec.id}>
+          <section key={sec.id} data-reveal style={{ "--lx-ease": "cubic-bezier(0.22, 1, 0.36, 1)" }}>
             <h2>{sec.title[lang]}</h2>
             {sample[sec.id] ? <p>{sample[sec.id]}</p> : <ul>{(hi ? YEARS_HI : YEARS).map(([y, t]) => <li key={y}><strong>{y}</strong>: {t}</li>)}</ul>}
           </section>

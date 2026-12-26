@@ -2,6 +2,7 @@
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import CreatorMotion from "../../components/CreatorMotion";
 import { useLang } from "../../components/LangProvider";
 
 const EN = [
@@ -50,12 +51,13 @@ export default function CreatorTerms() {
   return (
     <div className="theme-dark legal-page">
       <SiteHeader />
+      <CreatorMotion />
       <main className="wrap wrap-narrow legal">
         <h1>{hi ? "क्रिएटर की शर्तें" : "Creator terms"}</h1>
         <p className="updated">{hi ? "आखिरी अपडेट: 26 दिसंबर 2026" : "Last updated: 26 December 2026"}</p>
         <p>{hi ? 'ये शर्तें तब लागू होती हैं जब आप क्रिएटर के तौर पर Palmara का प्रचार करते हैं। मंज़ूर हों, तो हमारे ईमेल पर "I agree" लिखकर जवाब दें।' : 'These terms apply when you promote Palmara as a creator. To accept them, reply "I agree" to our email.'}</p>
         {(hi ? HI : EN).map(([title, text], i) => (
-          <section key={title}>
+          <section key={title} data-reveal style={{ "--lx-ease": "cubic-bezier(0.22, 1, 0.36, 1)" }}>
             <h2>{i + 1}. {title}</h2>
             <p>{text}</p>
           </section>
