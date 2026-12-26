@@ -212,9 +212,11 @@ export function KundliSection() {
           </div>
           <ul className="lx-kpoints">
             {t.kundli_points.map(([h, p], i) => (
-              <li key={h} data-reveal style={{ "--d": `${i * 80}ms` }}>
+              <li key={i} data-reveal style={{ "--d": `${i * 80}ms` }}>
+                <span className="lx-kdot" aria-hidden="true" />
                 <h3>{h}</h3>
-                <p>{p}</p>
+                <p className="lx-klong">{p}</p>
+                <p className="lx-kshort">{t.kundli_points_short[i]}</p>
               </li>
             ))}
           </ul>

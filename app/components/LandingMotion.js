@@ -37,6 +37,7 @@ export default function LandingMotion() {
     const cue = document.querySelector(".lx-scrollcue");
     const grid = document.querySelector(".lx-products");
     const cards = [...document.querySelectorAll("[data-card3d]")];
+    const timeline = document.querySelector(".lx-kpoints");
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     let cols = 1;
@@ -48,8 +49,18 @@ export default function LandingMotion() {
     function onScroll(y) {
       header?.classList.toggle("is-solid", y > 40);
       if (cue) cue.style.opacity = y > 40 ? "0" : "1";
-      if (reduce) return;
       const vh = window.innerHeight;
+      // Kundli timeline (phones): the gold line draws down as you scroll and each point lights up when the line reaches it
+      if (timeline && window.innerWidth <= 860) {
+        const r = timeline.getBoundingClientRect();
+        const prog = clamp((vh * 0.72 - r.top) / (r.height || 1), 0, 1);
+        timeline.style.setProperty("--prog", (reduce ? 1 : prog).toFixed(3));
+        timeline.querySelectorAll("li").forEach((li) => {
+          const at = (li.offsetTop + 14) / (r.height || 1);
+          li.classList.toggle("lit", reduce || prog >= at);
+        });
+      }
+      if (reduce) return;
 
       // 1) hero: the palm photo tips back in 3D and recedes as you scroll away
       if (hero && y < hero.offsetHeight * 1.3) {
