@@ -2,15 +2,7 @@
 .main h1 { font-family: var(--serif); font-weight: 400; color: #fbf1dc; font-size: clamp(1.8rem, 1.4rem + 2vw, 2.8rem); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
 .main h2 { font-family: var(--serif); font-weight: 400; color: #f6d77a; font-size: 1.3rem; margin: 0; }
 .main button:focus-visible, .main input:focus-visible, .main a:focus-visible { outline: 3px solid #f6d77a; outline-offset: 3px; }
-.gate { max-width: 440px; display: grid; gap: 14px; }
-.gate label { font-weight: 600; margin-top: 8px; }
-.gate input { font: 600 1.15rem var(--sans); letter-spacing: 0.06em; min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(246, 215, 122, 0.4); background: rgba(255, 255, 255, 0.05); color: #fbf1dc; }
-.gate button { border: 0; cursor: pointer; background: #f6d77a; color: #4a0d16; }
-.gate button:hover { background: #ffe39a; }
-.gate p { margin: 0; }
-.error { color: #ffb4a2; min-height: 1.6em; }
 .small { font-size: 0.95rem; color: #cdb991; }
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .lead { margin: 12px 0 28px; }
 .plain { background: none; border: 0; color: #f6d77a; font: 600 1rem var(--sans); min-height: 44px; padding: 0; cursor: pointer; }
 .choice { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 14px; }
@@ -32,10 +24,11 @@
 .block li { margin-bottom: 16px; }
 .block li p { margin: 0; color: #fbf1dc; font-size: 1.12rem; }
 .block li span { font-size: 0.95rem; color: #cdb991; }
+.link { display: grid; gap: 6px; margin-top: 14px; font-size: 0.95rem; }
+.link input { font: 500 1rem var(--sans); min-height: 48px; min-width: 0; width: 100%; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(246, 215, 122, 0.4); background: rgba(255, 255, 255, 0.05); color: #fbf1dc; }
 .text { white-space: pre-line; margin: 12px 0 0; overflow-wrap: anywhere; }
 .copy { flex: none; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #f6d77a; color: #4a0d16; font: 700 1rem var(--sans); cursor: pointer; }
 .steps { margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(246, 215, 122, 0.2); max-width: 760px; }
 .steps li { margin-bottom: 8px; }
 .steps a { color: #f6d77a; }
-.links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 @media (max-width: 560px) { .main { padding-top: 32px; } .choice { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 18px; } .block { padding: 18px; } }

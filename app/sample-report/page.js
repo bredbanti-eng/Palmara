@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import { useLang } from "../components/LangProvider";
 import { REPORT_SECTIONS } from "@/lib/reportSections";
 
@@ -43,6 +44,7 @@ export default function SampleReport() {
         <p>{hi ? "हस्तरेखा आत्म-चिंतन की एक परंपरा है, वैज्ञानिक रूप से सिद्ध भविष्यवाणी नहीं।" : "Palm reading is a tradition for reflection, not a scientifically proven prediction."}</p>
         <p><Link href="/get-reading" className="lx-btn" style={{ background: "#f6d77a", color: "#4a0d16" }}>{hi ? "मेरी रीडिंग पाएँ" : "Get My Reading"}</Link></p>
       </main>
+      <SiteFooter creators />
     </div>
   );
 }

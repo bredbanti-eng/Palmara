@@ -1,6 +1,7 @@
 "use client";
 
 import SiteHeader from "../../components/SiteHeader";
+import SiteFooter from "../../components/SiteFooter";
 import { useLang } from "../../components/LangProvider";
 
 const EN = [
@@ -61,6 +62,7 @@ export default function CreatorTerms() {
         ))}
         <p>{hi ? "कोई सवाल? hello@palmara.in पर लिखें।" : "Questions? Write to hello@palmara.in."}</p>
       </main>
+      <SiteFooter creators />
     </div>
   );
 }

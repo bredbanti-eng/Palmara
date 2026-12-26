@@ -8,14 +8,7 @@ export const FILTERS = [
 
 export const TEXT = {
   en: {
-    gateTitle: "Palmara creators",
-    gateText: "Enter the access code we sent you to open your script library.",
-    code: "Access code", open: "Open library", opening: "Opening…",
-    noCode: "No code yet? Write to hello@palmara.in.",
-    wrong: "That code didn't work. Please check it and try again.",
-    failed: "Something went wrong. Please try again.",
-    hello: (name) => `Hi ${name}, pick your script`,
-    logout: "Log out",
+    title: "Pick your reel script",
     lead: "Tell us about your page and we'll show the scripts that fit.",
     any: "Any",
     fit: (n) => (n === 1 ? "1 script fits" : `${n} scripts fit`),
@@ -34,17 +27,10 @@ export const TEXT = {
       "Send us the live link the same day.",
     ],
     honest: 'Only say "I tried it" if you really took a Palmara reading. Otherwise, show this:',
-    sample: "Sample report", link: "Your Palmara link", track: "Track your sales", terms: "Terms",
+    sample: "Sample report", yourLink: "Your Palmara link (we send it by email)",
   },
   hi: {
-    gateTitle: "Palmara क्रिएटर्स",
-    gateText: "अपनी स्क्रिप्ट लाइब्रेरी खोलने के लिए वह एक्सेस कोड डालें जो हमने आपको भेजा है।",
-    code: "एक्सेस कोड", open: "लाइब्रेरी खोलें", opening: "खुल रही है…",
-    noCode: "कोड नहीं मिला? hello@palmara.in पर लिखें।",
-    wrong: "यह कोड सही नहीं है। कृपया जाँचकर फिर से डालें।",
-    failed: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
-    hello: (name) => `नमस्ते ${name}, अपनी स्क्रिप्ट चुनें`,
-    logout: "लॉग आउट",
+    title: "अपनी रील की स्क्रिप्ट चुनें",
     lead: "अपने पेज के बारे में बताएँ, हम सही स्क्रिप्ट दिखाएँगे।",
     any: "कोई भी",
     fit: (n) => `${n} स्क्रिप्ट मिलीं`.replace(/^1 स्क्रिप्ट मिलीं$/, "1 स्क्रिप्ट मिली"),
@@ -63,6 +49,6 @@ export const TEXT = {
       "उसी दिन हमें लाइव लिंक भेजें।",
     ],
     honest: '"मैंने इसे आज़माया है" तभी कहें जब आपने सच में Palmara रीडिंग ली हो। वरना यह दिखाएँ:',
-    sample: "सैंपल रिपोर्ट", link: "आपका Palmara लिंक", track: "अपनी बिक्री देखें", terms: "शर्तें",
+    sample: "सैंपल रिपोर्ट", yourLink: "आपका Palmara लिंक (हम ईमेल से भेजते हैं)",
   },
 };
