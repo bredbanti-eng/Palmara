@@ -2361,6 +2361,19 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .theme-dark .footer-links a:hover { color: #f6d77a; }
 .theme-dark .site-footer .copyright { color: var(--ink-soft); opacity: 0.7; }
 
+
+/* contact page */
+.contact-card { margin: 28px 0 32px; padding: 28px; border-radius: 18px; border: 1px solid rgba(246, 215, 122, 0.3); background: radial-gradient(ellipse at 0 0, rgba(246, 215, 122, 0.08), transparent 60%), #1f0b0f; }
+.contact-label { display: block; color: #cdb991; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+.legal-page .legal a.contact-email { display: inline-block; font-family: var(--serif); font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); color: #fbf1dc; text-decoration: none; word-break: break-all; }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 22px; }
+.contact-actions .lx-btn { border: 0; cursor: pointer; font-family: var(--sans); }
+.legal-page .legal .contact-actions .lx-link { color: #fbf1dc; }
+.contact-social-label { margin-bottom: 10px; }
+.contact-social { display: flex; flex-wrap: wrap; gap: 10px; }
+.legal-page .legal .contact-social a { padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(246, 215, 122, 0.25); color: #ead9ac; text-decoration: none; transition: border-color 0.25s ease, color 0.25s ease; }
+.legal-page .legal .contact-social a:hover { border-color: #f6d77a; color: #f6d77a; }
+
 /* responsive */
 @media (max-width: 1080px) {
   .lx-products { grid-template-columns: repeat(2, 1fr); }

@@ -34,7 +34,7 @@ export default function SiteFooter() {
             <Link href="/terms">{lang === "hi" ? "नियम एवं शर्तें" : "Terms & Conditions"}</Link>
             <Link href="/privacy">{lang === "hi" ? "गोपनीयता नीति" : "Privacy Policy"}</Link>
             <Link href="/refund">{lang === "hi" ? "धनवापसी नीति" : "Refund Policy"}</Link>
-            <a href="mailto:hello@palmara.in">{tr("nav_contact")}</a>
+            <Link href="/contact">{tr("nav_contact")}</Link>
           </nav>
           <div className="footer-social">
             {SOCIAL.map((s) => (
