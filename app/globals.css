@@ -2382,7 +2382,7 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 
 /* why astrology */
 .lx-why-astro-title { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.8rem); max-width: 16ch; }
-.lx-why-astro-title span { color: var(--lx-gold); font-style: italic; }
+.lx-why-astro-title span { color: var(--lx-gold); }
 .lx-why-astro { padding: 36px 40px; border-radius: 22px; border: 1px solid var(--lx-line); background: radial-gradient(ellipse at 100% 0%, rgba(246, 215, 122, 0.07), transparent 55%), var(--lx-panel); }
 .lx-why-astro p { color: #ead9ac; font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.18rem); line-height: 1.8; margin: 0 0 18px; max-width: 80ch; }
 .lx-why-astro p:last-child { margin-bottom: 0; }
@@ -2431,4 +2431,3 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 
 .lx-scrollcue { transition: opacity 0.4s ease; }
 .theme-dark .honesty-note { background: rgba(44, 106, 72, 0.18); border: 1px solid rgba(44, 106, 72, 0.5); color: #d9e8dc; }
-.lx-hi .lx-why-astro-title span { font-style: normal; }
