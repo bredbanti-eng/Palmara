@@ -6,6 +6,33 @@ import { POSTS, getPost } from "@/lib/blogPosts";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://palmara.in";
 
+// Body blocks are documented at the top of lib/blogPosts.js.
+function Block({ block: [type, content] }) {
+  if (type === "h2") return <h2>{content}</h2>;
+  if (type === "ul") return <ul>{content.map((li) => <li key={li}>{li}</li>)}</ul>;
+  if (type === "img") {
+    return (
+      <figure className="blog-figure">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={content.src} alt={content.alt} width={content.width} height={content.height} />
+        <figcaption>{content.caption}</figcaption>
+      </figure>
+    );
+  }
+  if (type === "links") {
+    return <ul>{content.map(([text, href]) => <li key={href}><Link href={href} className="blog-link">{text}</Link></li>)}</ul>;
+  }
+  if (type === "faq") {
+    return content.map(([q, a]) => (
+      <div key={q} className="blog-faq">
+        <h3>{q}</h3>
+        <p>{a}</p>
+      </div>
+    ));
+  }
+  return <p>{content}</p>;
+}
+
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }
@@ -18,7 +45,7 @@ export function generateMetadata({ params }) {
     title: `${post.title} | Palmara`,
     description: post.description,
     alternates: { canonical: url },
-    openGraph: { title: post.title, description: post.description, url, type: "article", publishedTime: post.date },
+    openGraph: { title: post.title, description: post.description, url, type: "article", publishedTime: post.date, ...(post.image && { images: [`${SITE}${post.image}`] }) },
   };
 }
 
@@ -40,19 +67,15 @@ export default function BlogPost({ params }) {
     <div className="theme-dark blog">
       <SiteHeader />
       <main className="wrap blog-wrap">
-        <article className="blog-article">
+        <article className="blog-article" lang={post.lang || "en"}>
           <Link href="/blog" className="blog-back">← All articles</Link>
           <h1 className="blog-h1">{post.title}</h1>
           <p className="blog-meta">{new Date(post.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })} · {post.readMins} min read</p>
-          {post.body.map(([type, content], i) =>
-            type === "h2" ? <h2 key={i}>{content}</h2> : type === "ul" ? (
-              <ul key={i}>{content.map((li) => <li key={li}>{li}</li>)}</ul>
-            ) : <p key={i}>{content}</p>
-          )}
+          {post.body.map((block, i) => <Block key={i} block={block} />)}
           <div className="blog-cta">
             <h2>Get your own palm and Kundli reading</h2>
             <p>Upload one photo of your palm and your birth details. Report in Hindi or English.</p>
-            <Link href="/get-reading" className="lx-btn">Get My Reading</Link>
+            <Link href={`/get-reading?ref=blog-${post.slug}`} className="lx-btn">Get My Reading</Link>
           </div>
         </article>
         <aside className="blog-related">
