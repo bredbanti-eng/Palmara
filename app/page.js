@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import PalmaraIcon from "./components/PalmaraIcon";
 import LandingMotion from "./components/LandingMotion";
+import HandScroll from "./components/HandScroll";
 import { useLang } from "./components/LangProvider";
 
 const PRODUCTS = [
@@ -12,7 +13,6 @@ const PRODUCTS = [
   { id: "forecast", img: "/images/product-forecast.webp" },
   { id: "bundle", img: "/images/product-bundle.webp" },
 ];
-const LINES = ["heart", "head", "life", "fate"];
 
 export default function LandingPage() {
   const { lang, setLang, tr } = useLang();
@@ -38,39 +38,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="lx-hero">
-        <div className="lx-hero-media" aria-hidden="true">
-          <picture className="lx-hero-tilt">
-            <source media="(max-width: 860px)" srcSet="/images/hero-palm-mobile.webp" />
-            <img src="/images/hero-palm-desktop.webp" alt="" fetchPriority="high" />
-          </picture>
-        </div>
-        <div className="lx-hero-shade" aria-hidden="true" />
-        <div className="wrap lx-hero-inner lx-hero-fg">
-          <div className="lx-hero-copy">
-            <p className="lx-kicker lx-load lx-d1">{tr("lx_kicker")}</p>
-            <h1 className="lx-h1 lx-load lx-d2">{tr("landing_headline")}</h1>
-            <p className="lx-lead lx-load lx-d3">{tr("landing_sub")}</p>
-            <div className="lx-actions lx-load lx-d4">
-              <Link href="/get-reading" className="lx-btn">
-                {tr("landing_cta")}
-              </Link>
-              <a href="#readings" className="lx-link">
-                {tr("hero_explore")}
-              </a>
-            </div>
-            <ul className="lx-chips lx-load lx-d5">
-              <li>{tr("trust_3")}</li>
-              <li>{tr("lx_trust_photo")}</li>
-              <li>{tr("lx_trust_pay")}</li>
-            </ul>
-          </div>
-        </div>
-        <a href="#readings" className="lx-scrollcue" aria-label={tr("hero_explore")}>
-          <span />
-        </a>
-      </section>
+      <HandScroll />
 
       <main>
         {/* READINGS */}
@@ -118,33 +86,6 @@ export default function LandingPage() {
                   </div>
                 );
               })}
-            </div>
-          </div>
-        </section>
-
-        {/* THE FOUR LINES */}
-        <section className="lx-section lx-lines">
-          <div className="wrap lx-lines-grid">
-            <div className="lx-lines-photo" data-reveal>
-              <img src="/images/hero-palm-mobile.webp" alt="" loading="lazy" width="941" height="1672" />
-            </div>
-            <div>
-              <div className="lx-head" data-reveal>
-                <p className="lx-kicker">{tr("teaser_kicker")}</p>
-                <h2 className="lx-h2">{tr("lx_lines_heading")}</h2>
-                <p className="lx-sub">{tr("lx_lines_lead")}</p>
-              </div>
-              <ol className="lx-linelist">
-                {LINES.map((id, i) => (
-                  <li key={id} data-reveal style={{ "--d": `${i * 80}ms` }}>
-                    <span className="num">0{i + 1}</span>
-                    <div>
-                      <h3>{tr(`story_${id}_title`)}</h3>
-                      <p>{tr(`story_${id}_body`)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
             </div>
           </div>
         </section>

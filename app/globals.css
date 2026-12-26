@@ -2122,6 +2122,37 @@ html:has(.lx), body:has(.lx) { background: #160709; }
   .lx-hero-media { perspective-origin: 50% 20%; }
 }
 
+
+/* ===== Turning-hand scroll hero ===== */
+.hs-track { height: 850vh; position: relative; background: #160402; }
+.hs-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hs-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hs-copy { position: absolute; z-index: 2; left: max(5vw, 18px); top: 0; bottom: 0; width: min(41vw, 620px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.hs-copy[data-hs="c0"] { opacity: 1; visibility: visible; }
+.hs-copy h1, .hs-copy h2 { font-family: var(--serif); font-weight: 400; color: #fbf1dc; line-height: 1.06; margin: 0; text-wrap: balance; }
+.hs-copy h1 { font-size: clamp(34px, 4.5vw, 68px); }
+.hs-copy h2 { font-size: clamp(34px, 4.6vw, 70px); }
+.hs-copy p { margin: 16px 0 0; color: #dcc3a4; max-width: 38ch; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.55; text-wrap: pretty; }
+.hs-copy .lx-btn { margin-top: 26px; }
+.hs-hint { position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%); color: #dcc3a4; font-size: 15px; }
+.hs-track.tall .hs-copy { width: auto; right: 18px; top: auto; bottom: max(34px, env(safe-area-inset-bottom)); justify-content: flex-end; }
+.hs-track.tall .hs-copy p { margin-top: 10px; }
+.hs-track.tall .hs-copy .lx-btn { margin-top: 18px; }
+.hs-track.tall .hs-hint { display: none; }
+
+
+/* polish: progress, focus, touch targets */
+.hs-progress { position: absolute; z-index: 2; right: max(2.5vw, 14px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity 0.4s ease; }
+.hs-progress span { width: 6px; height: 6px; border-radius: 3px; background: rgba(246, 215, 122, 0.3); transition: height 0.3s ease, background 0.3s ease; }
+.hs-progress span.on { height: 22px; background: #f6d77a; }
+.hs-track.tall .hs-progress { top: 38%; }
+.lx a:focus-visible, .lx button:focus-visible { outline: 2px solid #f6d77a; outline-offset: 4px; border-radius: 6px; }
+.lx-btn:focus-visible { border-radius: 999px; }
+.lx-lang button { min-height: 40px; min-width: 64px; }
+.lx-btn { min-height: 52px; }
+.lx .footer-links a { display: inline-block; padding: 8px 0; }
+@media (pointer: coarse) { .lx-lang button { min-height: 44px; } }
+
 /* responsive */
 @media (max-width: 1080px) {
   .lx-products { grid-template-columns: repeat(2, 1fr); }
