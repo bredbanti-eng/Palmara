@@ -2109,6 +2109,19 @@ html:has(.lx), body:has(.lx) { background: #160709; }
 .lx .footer-links a:hover { color: var(--lx-gold); }
 .lx .site-footer .copyright { color: var(--lx-muted); opacity: 0.7; }
 
+
+/* 3D scroll effects */
+.lx-hero-media { perspective: 1400px; perspective-origin: 70% 30%; }
+.lx-hero-tilt { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; will-change: transform, opacity; }
+.lx-hero-tilt img { transition: transform 0.9s var(--lx-ease); transform-origin: 70% 50%; }
+.lx-hero-fg { will-change: transform, opacity; }
+.lx-products { perspective: 1300px; perspective-origin: 50% 0%; }
+.lx-card3d { transform-style: preserve-3d; will-change: transform, opacity; display: flex; }
+.lx-card3d > .lx-product { flex: 1; }
+@media (max-width: 860px) {
+  .lx-hero-media { perspective-origin: 50% 20%; }
+}
+
 /* responsive */
 @media (max-width: 1080px) {
   .lx-products { grid-template-columns: repeat(2, 1fr); }
@@ -2144,3 +2157,5 @@ html:has(.lx), body:has(.lx) { background: #160709; }
   .lx-scrollcue span { animation: none; }
 }
 
+
+.lx-scrollcue { transition: opacity 0.4s ease; }

@@ -41,13 +41,13 @@ export default function LandingPage() {
       {/* HERO */}
       <section className="lx-hero">
         <div className="lx-hero-media" aria-hidden="true">
-          <picture>
+          <picture className="lx-hero-tilt">
             <source media="(max-width: 860px)" srcSet="/images/hero-palm-mobile.webp" />
             <img src="/images/hero-palm-desktop.webp" alt="" fetchPriority="high" />
           </picture>
         </div>
         <div className="lx-hero-shade" aria-hidden="true" />
-        <div className="wrap lx-hero-inner">
+        <div className="wrap lx-hero-inner lx-hero-fg">
           <div className="lx-hero-copy">
             <p className="lx-kicker lx-load lx-d1">{tr("lx_kicker")}</p>
             <h1 className="lx-h1 lx-load lx-d2">{tr("landing_headline")}</h1>
@@ -105,14 +105,16 @@ export default function LandingPage() {
                     </div>
                   </>
                 );
-                const props = { className: `lx-product ${p.live ? "is-live" : "is-soon"}`, "data-reveal": "", style: { "--d": `${i * 90}ms` } };
-                return p.live ? (
-                  <Link key={p.id} href="/get-reading" {...props}>
-                    {body}
-                  </Link>
-                ) : (
-                  <div key={p.id} {...props}>
-                    {body}
+                const props = { className: `lx-product ${p.live ? "is-live" : "is-soon"}` };
+                return (
+                  <div key={p.id} className="lx-card3d" data-card3d={i}>
+                    {p.live ? (
+                      <Link href="/get-reading" {...props}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <div {...props}>{body}</div>
+                    )}
                   </div>
                 );
               })}
