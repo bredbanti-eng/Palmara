@@ -4,6 +4,8 @@ import Link from "next/link";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import PalmaraIcon from "./components/PalmaraIcon";
+import Hero3D from "./components/Hero3D";
+import ProductCards from "./components/ProductCards";
 import { useLang } from "./components/LangProvider";
 
 export default function LandingPage() {
@@ -12,22 +14,9 @@ export default function LandingPage() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap hero" style={{ paddingBottom: 0 }}>
-        <div className="trust-row fade-up">
-          <span className="trust-item">{tr("trust_1")}</span>
-          <span className="trust-dot" aria-hidden="true">·</span>
-          <span className="trust-item">{tr("trust_2")}</span>
-          <span className="trust-dot" aria-hidden="true">·</span>
-          <span className="trust-item">{tr("trust_3")}</span>
-        </div>
-
-        <h1 className="hero-title fade-up stagger-1">{tr("landing_headline")}</h1>
-        <p className="hero-sub fade-up stagger-2">{tr("landing_sub")}</p>
-        <div className="fade-up stagger-3">
-          <Link href="/get-reading" className="btn btn-primary">
-            {tr("landing_cta")}
-          </Link>
-        </div>
+      <Hero3D />
+      <main className="wrap" style={{ paddingBottom: 0 }}>
+        <ProductCards />
 
         <div className="section">
           <h2>{tr("how_it_works")}</h2>
@@ -46,20 +35,6 @@ export default function LandingPage() {
               <span className="step-num">3</span>
               <h3>{tr("step3_title")}</h3>
               <p>{tr("step3_body")}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="section">
-          <span className="eyebrow">{tr("services_kicker")}</span>
-          <h2 style={{ marginTop: 0, marginBottom: "var(--space-5)" }}>{tr("services_heading")}</h2>
-          <div className="card pricing-card fade-up">
-            <p className="tag">{tr("service_main_tag")}</p>
-            <h3>{tr("service_main_title")}</h3>
-            <p>{tr("service_main_desc")}</p>
-            <div className="price-row">
-              <span className="price-now">{tr("unlock_price_now")}</span>
-              <span className="price-was">{tr("unlock_price_was")}</span>
             </div>
           </div>
         </div>
