@@ -1,13 +1,14 @@
 "use client";
 
 import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import { useLang } from "../components/LangProvider";
 
 export default function AboutPage() {
   const { lang, tr } = useLang();
 
   return (
-    <>
+    <div className="theme-dark legal-page">
       <SiteHeader />
       <main className="wrap wrap-narrow legal" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-12)" }}>
         {lang === "hi" ? (
@@ -44,10 +45,7 @@ export default function AboutPage() {
           </>
         )}
       </main>
-      <footer className="wrap">
-        <span>© 2026 {tr("brand")}</span>
-        <a href="mailto:hello@palmara.in">{tr("nav_contact")}</a>
-      </footer>
-    </>
+      <SiteFooter />
+    </div>
   );
 }

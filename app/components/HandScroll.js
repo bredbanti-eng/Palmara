@@ -22,7 +22,7 @@ export default function HandScroll() {
     const $ = (id) => track.querySelector(`[data-hs="${id}"]`);
     let alive = true;
 
-    const N = 150, X0 = 700, FW = 580, FH = 720, REST = 8, BG = "22,4,2";
+    const N = 150, X0 = 700, FW = 580, FH = 720, REST = 8, BG = "22,7,9";
     const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const mix = (a, b, t) => a + (b - a) * t;
@@ -118,25 +118,38 @@ export default function HandScroll() {
     const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const dust = Array.from({ length: small ? 46 : 90 }, () => ({ x: rnd(), y: rnd(), z: 0.25 + rnd() * rnd() * 1.6, s: rnd() * 6.28, v: 0.4 + rnd() }));
 
+    // Draws one palm line up to fraction t, as a smooth curve (quadratic
+    // segments through midpoints) with a soft, narrow golden glow.
     function strokeLine(P, o, t, fade, S, ox, oy) {
       if (t <= 0 || fade <= 0) return;
-      const n = 27 * t, k = Math.floor(n), q = (i) => [ox + (P[o + i * 2] + X0) * S, oy + P[o + i * 2 + 1] * S];
-      g.beginPath();
-      let a = q(0);
-      g.moveTo(a[0], a[1]);
-      for (let i = 1; i <= k; i++) { a = q(i); g.lineTo(a[0], a[1]); }
-      if (k < 27) { const b = q(k + 1), u = n - k; a = [mix(a[0], b[0], u), mix(a[1], b[1], u)]; g.lineTo(a[0], a[1]); }
+      const q = (i) => [ox + (P[o + i * 2] + X0) * S, oy + P[o + i * 2 + 1] * S];
+      const n = 27 * t, k = Math.floor(n);
+      const pts = [];
+      for (let i = 0; i <= k; i++) pts.push(q(i));
+      if (k < 27) { const a = q(k), b = q(k + 1), u = n - k; pts.push([mix(a[0], b[0], u), mix(a[1], b[1], u)]); }
+      if (pts.length < 2) return;
+      const path = () => {
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+          g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        }
+        const L = pts[pts.length - 1];
+        g.lineTo(L[0], L[1]);
+      };
+      const tip = pts[pts.length - 1];
       g.lineCap = g.lineJoin = "round";
       g.globalCompositeOperation = "lighter";
-      for (const [w, c] of [[15, "255,120,20,.09"], [8, "255,150,40,.17"], [3.6, "255,190,80,.5"]]) {
-        g.lineWidth = w * S; g.globalAlpha = fade; g.strokeStyle = `rgba(${c})`; g.stroke();
+      for (const [w, c] of [[7, "255,130,30,.07"], [4, "255,160,50,.16"], [2, "255,200,100,.45"]]) {
+        path(); g.lineWidth = w * S; g.globalAlpha = fade; g.strokeStyle = `rgba(${c})`; g.stroke();
       }
       g.globalCompositeOperation = "source-over";
-      g.lineWidth = 1.5 * S; g.strokeStyle = "#fff0bd"; g.stroke();
+      path(); g.lineWidth = 0.9 * S; g.strokeStyle = "#fff3c8"; g.stroke();
       if (t < 1) {
-        const r = 20 * S, h = g.createRadialGradient(a[0], a[1], 0, a[0], a[1], r);
-        h.addColorStop(0, "rgba(255,240,190,.95)"); h.addColorStop(0.2, "rgba(255,190,80,.5)"); h.addColorStop(1, "rgba(255,140,30,0)");
-        g.globalCompositeOperation = "lighter"; g.fillStyle = h; g.fillRect(a[0] - r, a[1] - r, r * 2, r * 2); g.globalCompositeOperation = "source-over";
+        const r = 12 * S, h = g.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], r);
+        h.addColorStop(0, "rgba(255,240,190,.9)"); h.addColorStop(0.25, "rgba(255,190,80,.45)"); h.addColorStop(1, "rgba(255,140,30,0)");
+        g.globalCompositeOperation = "lighter"; g.fillStyle = h; g.fillRect(tip[0] - r, tip[1] - r, r * 2, r * 2); g.globalCompositeOperation = "source-over";
       }
       g.globalAlpha = 1;
     }

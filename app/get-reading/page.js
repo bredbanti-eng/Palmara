@@ -1,6 +1,7 @@
 "use client";
 
 import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import PalmUploader from "../components/PalmUploader";
 import { useLang } from "../components/LangProvider";
 
@@ -13,10 +14,7 @@ export default function GetReadingPage() {
         <PalmUploader />
         <div className="honesty-note section">{tr("honesty_note")}</div>
       </main>
-      <footer className="wrap">
-        <span>© 2026 {tr("brand")}</span>
-        <a href="mailto:hello@palmara.in">{tr("nav_contact")}</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
