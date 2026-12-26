@@ -2379,6 +2379,20 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .legal-page .legal .contact-social a { padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(246, 215, 122, 0.25); color: #ead9ac; text-decoration: none; transition: border-color 0.25s ease, color 0.25s ease; }
 .legal-page .legal .contact-social a:hover { border-color: #f6d77a; color: #f6d77a; }
 
+
+/* why astrology */
+.lx-why-astro-title { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.8rem); max-width: 16ch; }
+.lx-why-astro-title span { color: var(--lx-gold); font-style: italic; }
+.lx-why-astro { padding: 36px 40px; border-radius: 22px; border: 1px solid var(--lx-line); background: radial-gradient(ellipse at 100% 0%, rgba(246, 215, 122, 0.07), transparent 55%), var(--lx-panel); }
+.lx-why-astro p { color: #ead9ac; font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.18rem); line-height: 1.8; margin: 0 0 18px; max-width: 80ch; }
+.lx-why-astro p:last-child { margin-bottom: 0; }
+.lx-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 22px; }
+.lx-pillar { padding: 26px 28px; border-radius: 18px; border: 1px solid var(--lx-line); }
+.lx-pillar-num { font-family: var(--serif); color: var(--lx-gold); font-size: 1rem; }
+.lx-pillar h3 { font-family: var(--serif); font-weight: 400; color: var(--lx-cream); font-size: 1.3rem; margin: 8px 0 6px; }
+.lx-pillar p { color: var(--lx-muted); margin: 0; line-height: 1.55; font-size: 0.95rem; }
+@media (max-width: 860px) { .lx-pillars { grid-template-columns: 1fr; } .lx-why-astro { padding: 26px 22px; } }
+
 /* responsive */
 @media (max-width: 1080px) {
   .lx-products { grid-template-columns: repeat(2, 1fr); }
@@ -2417,3 +2431,4 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 
 .lx-scrollcue { transition: opacity 0.4s ease; }
 .theme-dark .honesty-note { background: rgba(44, 106, 72, 0.18); border: 1px solid rgba(44, 106, 72, 0.5); color: #d9e8dc; }
+.lx-hi .lx-why-astro-title span { font-style: normal; }

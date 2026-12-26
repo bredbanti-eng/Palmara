@@ -6,7 +6,7 @@ import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import LandingMotion from "./components/LandingMotion";
 import HandScroll from "./components/HandScroll";
-import { KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
+import { WhyAstrology, KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
 import { useLang } from "./components/LangProvider";
 
 const PRODUCTS = [
@@ -101,6 +101,7 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <WhyAstrology />
         <KundliSection />
         <InsideReport />
         <HandQuiz />

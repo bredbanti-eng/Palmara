@@ -224,3 +224,35 @@ export function KundliSection() {
     </section>
   );
 }
+
+export function WhyAstrology() {
+  const { lang } = useLang();
+  const t = LANDING[lang];
+  const [a, b, c] = t.why_astro_title;
+  return (
+    <section className="lx-section">
+      <div className="wrap">
+        <div className="lx-head" data-reveal>
+          <p className="lx-kicker">{t.why_astro_kicker}</p>
+          <h2 className="lx-h2 lx-why-astro-title">
+            {a}<span>{b}</span>{c}
+          </h2>
+        </div>
+        <div className="lx-why-astro" data-reveal>
+          {t.why_astro_body.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+        <div className="lx-pillars">
+          {t.why_astro_pillars.map(([h, p], i) => (
+            <div key={h} className="lx-pillar" data-reveal style={{ "--d": `${i * 90}ms` }}>
+              <span className="lx-pillar-num">0{i + 1}</span>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
