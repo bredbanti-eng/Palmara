@@ -96,7 +96,7 @@ function Idea({ x, link, setLink, onBack }) {
       <Box title={t.auto} text={reply}>
         <label className={s.link}>{t.yourLink}<input type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" autoComplete="off" /></label>
       </Box>
-      <Box title={t.pick} text={`We picked "${x.title.en.replace(/"/g, "")}".`} hint={t.pickHint} />
+      <Box title={t.pick} text={`Idea: ${x.title.en.replace(/"/g, "")}\nOur version in 3 to 5 lines:\nWho is in it:\nHow LINK comes in:`} hint={t.pickHint} />
       <Steps />
     </article>
   );
