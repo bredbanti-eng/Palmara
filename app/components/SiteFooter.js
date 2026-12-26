@@ -31,7 +31,7 @@ export default function SiteFooter({ creators = false }) {
           <nav className="footer-links" aria-label="Footer">
             {creators && (
               <>
-                <Link href="/creators">{lang === "hi" ? "स्क्रिप्ट लाइब्रेरी" : "Script library"}</Link>
+                <Link href="/creators">{lang === "hi" ? "रील आइडिया" : "Reel ideas"}</Link>
                 <Link href="/creators/terms">{lang === "hi" ? "क्रिएटर की शर्तें" : "Creator terms"}</Link>
                 <Link href="/sample-report">{lang === "hi" ? "सैंपल रिपोर्ट" : "Sample report"}</Link>
               </>
