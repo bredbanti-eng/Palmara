@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
-import PalmaraIcon from "./components/PalmaraIcon";
 import LandingMotion from "./components/LandingMotion";
 import HandScroll from "./components/HandScroll";
 import { useLang } from "./components/LangProvider";
@@ -23,8 +22,7 @@ export default function LandingPage() {
 
       <header className="lx-header">
         <div className="wrap lx-header-inner">
-          <Link href="/" className="lx-wordmark">
-            <PalmaraIcon size={28} reversed />
+          <Link href="/" className="lx-wordmark" aria-label={tr("brand")}>
             {tr("brand")}
           </Link>
           <div className="lx-lang" role="group" aria-label="Language">
