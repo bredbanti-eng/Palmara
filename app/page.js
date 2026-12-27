@@ -9,11 +9,13 @@ import HandScroll from "./components/HandScroll";
 import { WhyAstrology, KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
 import { useLang } from "./components/LangProvider";
 
+// All four are live. The extras attach to a reading (they use the same
+// palm + birth chart), so their cards lead to /get-reading too.
 const PRODUCTS = [
   { id: "palm", img: "/images/product-palm.webp", live: true },
-  { id: "match", img: "/images/product-match.webp" },
-  { id: "forecast", img: "/images/product-forecast.webp" },
-  { id: "bundle", img: "/images/product-bundle.webp" },
+  { id: "match", img: "/images/product-match.webp", live: true, price: 149 },
+  { id: "forecast", img: "/images/product-forecast.webp", live: true, price: 99 },
+  { id: "bundle", img: "/images/product-bundle.webp", live: true, price: 199 },
 ];
 
 export default function LandingPage() {
@@ -72,7 +74,15 @@ export default function LandingPage() {
                     <div className="lx-product-body">
                       <h3>{tr(`product_${p.id}_title`)}</h3>
                       <p>{tr(`product_${p.id}_desc`)}</p>
-                      {p.live ? (
+                      {p.live && p.price ? (
+                        <>
+                          <div className="lx-price">
+                            <span className="now">₹{p.price}</span>
+                            <span className="go" aria-hidden="true">→</span>
+                          </div>
+                          <div className="lx-soon">{tr("product_addon_note")}</div>
+                        </>
+                      ) : p.live ? (
                         <div className="lx-price">
                           <span className="now">{tr("unlock_price_now")}</span>
                           <span className="was">{tr("unlock_price_was")}</span>
