@@ -2527,3 +2527,10 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .upsell-form { display: grid; gap: 8px; margin-top: 6px; }
 .upsell-form label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--ink-soft); }
 .upsell-form input, .upsell-form textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--panel-deep); background: var(--panel); color: var(--ink); font: inherit; font-size: 0.95rem; }
+
+/* Sample report page */
+.sample-report { padding-top: var(--space-8); padding-bottom: var(--space-12); }
+.sample-report .sample-note { line-height: 1.65; margin: 16px 0; }
+.sample-report .sample-birth { font-weight: 700; margin: 0 0 16px; }
+.sample-report .extra-head > div { min-width: 0; }
+.sample-lucky { grid-column: 1 / -1; }

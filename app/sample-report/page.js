@@ -1,50 +1,163 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import CreatorMotion from "../components/CreatorMotion";
+import BirthChartSnapshotCard from "../components/BirthChartSnapshotCard";
+import PalmSnapshotCard from "../components/PalmSnapshotCard";
+import SectionCard from "../components/SectionCard";
+import PathAheadCard from "../components/PathAheadCard";
 import { useLang } from "../components/LangProvider";
 import { REPORT_SECTIONS } from "@/lib/reportSections";
+import { buildPalmSnapshot } from "@/lib/palmSnapshot";
+import { getLuckyCard } from "@/lib/lucky";
+import { PRODUCTS } from "@/lib/products";
+import { PRODUCT_COPY, UI } from "@/lib/productCopy";
+import { SAMPLE } from "@/lib/sampleReport";
 
-// Written by hand to show the format. This is not a real customer's reading.
-const SAMPLE = {
-  personality: "Your Earth hand, with a square palm and shorter fingers, is traditionally linked to steadiness. You like plans that work in real life. Your heart line curves gently towards the index finger, which is read as warmth that shows more in what you do than in what you say.",
-  career: "Your fate line begins in the middle of the palm instead of at the wrist. This is often read as someone who finds their direction after trying a few paths. Roles where people depend on you may suit you better than roles that change every month.",
-  wealth: "Earth hands are traditionally linked to careful habits with money. You may prefer slow and safe over quick and exciting. The question to ask yourself is whether being careful sometimes stops you from starting.",
-  love: "A curved heart line is read as someone who cares openly once trust is there. You may take time to let people in. With the right person, small daily gestures matter more to you than big promises.",
-  challenges: "Your head line runs straight across the palm, which is linked to clear, practical thinking. The same strength can make you overthink feelings. Letting someone else take the lead once in a while could be good practice.",
+const EXTRAS = ["love", "money", "career", "forecast_2027", "milan", "question", "lucky", "kundli_print", "mantra"];
+
+const TEXT = {
+  en: {
+    title: "Sample report",
+    note: "This is a sample.",
+    intro: "Ananya isn't a real customer. We wrote this to show you what a full Palmara reading looks like. Yours will be written from your own palm and birth details.",
+    birth: "Ananya · Born 14 August 1996, 7:20 AM, Jaipur",
+    pdf: "Download the sample PDF",
+    pdfBusy: "Preparing your PDF…",
+    pdfError: "The PDF didn't download. Please try again.",
+    closing: "Bringing It All Together",
+    closingNote: "In your own report, this last part comes in the PDF.",
+    extras: "Optional extras",
+    extrasSub: "Sold separately. Add only what you want.",
+    luckyTitle: "Ananya's Lucky Card",
+    honest: "Palm reading and astrology are traditions for reflection, not scientifically proven predictions.",
+    cta: "Get My Reading",
+  },
+  hi: {
+    title: "सैंपल रिपोर्ट",
+    note: "यह एक सैंपल है।",
+    intro: "अनन्या कोई असली ग्राहक नहीं हैं। हमने इसे यह दिखाने के लिए लिखा है कि Palmara की पूरी रीडिंग कैसी होती है। आपकी रीडिंग आपकी अपनी हथेली और जन्म विवरण से लिखी जाएगी।",
+    birth: "अनन्या · जन्म 14 अगस्त 1996, सुबह 7:20, जयपुर",
+    pdf: "सैंपल PDF डाउनलोड करें",
+    pdfBusy: "आपकी PDF तैयार हो रही है…",
+    pdfError: "PDF डाउनलोड नहीं हुई। कृपया फिर कोशिश करें।",
+    closing: "सब बातों का सार",
+    closingNote: "आपकी अपनी रिपोर्ट में यह आखिरी हिस्सा PDF में आता है।",
+    extras: "अतिरिक्त चीज़ें, अगर आप चाहें",
+    extrasSub: "ये अलग से मिलती हैं। सिर्फ़ वही जोड़ें जो आपको चाहिए।",
+    luckyTitle: "अनन्या का लकी कार्ड",
+    honest: "हस्तरेखा और ज्योतिष आत्म-चिंतन की परंपराएँ हैं, वैज्ञानिक रूप से सिद्ध भविष्यवाणी नहीं।",
+    cta: "मेरी रीडिंग पाएँ",
+  },
 };
-const SAMPLE_HI = {
-  "personality": "आपका हाथ पृथ्वी तत्व का है, यानी चौकोर हथेली और छोटी उँगलियाँ। परंपरा में इसे स्थिरता से जोड़ा जाता है। आपको ऐसी योजनाएँ पसंद हैं जो असल ज़िंदगी में काम करें। आपकी हृदय रेखा तर्जनी की ओर हल्की मुड़ती है, जिसे ऐसे अपनेपन के रूप में पढ़ा जाता है जो बातों से ज़्यादा कामों में दिखता है।",
-  "career": "आपकी भाग्य रेखा कलाई की जगह हथेली के बीच से शुरू होती है। इसे अक्सर ऐसे व्यक्ति से जोड़ा जाता है जिसे कुछ रास्ते आज़माने के बाद अपनी दिशा मिलती है। जिन कामों में लोग आप पर भरोसा करते हैं, वे हर महीने बदलने वाले कामों से ज़्यादा आपके अनुकूल हो सकते हैं।",
-  "wealth": "पृथ्वी तत्व के हाथ को परंपरा में पैसों की सावधानी से जोड़ा जाता है। आपको तेज़ और रोमांचक की जगह धीमा और सुरक्षित रास्ता पसंद हो सकता है। खुद से पूछें, क्या यह सावधानी कभी-कभी आपको शुरुआत करने से रोकती है?",
-  "love": "मुड़ी हुई हृदय रेखा को ऐसे व्यक्ति से जोड़ा जाता है जो भरोसा होने पर खुलकर परवाह करता है। लोगों को करीब आने देने में आपको समय लग सकता है। सही इंसान के साथ बड़े वादों से ज़्यादा रोज़ की छोटी बातें आपके लिए मायने रखती हैं।",
-  "challenges": "आपकी मस्तिष्क रेखा हथेली पर सीधी चलती है, जिसे साफ़ और व्यावहारिक सोच से जोड़ा जाता है। यही ताकत आपको भावनाओं के बारे में ज़्यादा सोचने पर मजबूर कर सकती है। कभी-कभी किसी और को आगे रहने देना अच्छा अभ्यास हो सकता है।"
-};
-const YEARS_HI = [["2027", "निर्माण: जो शुरू किया, उसे पूरा करने का साल"], ["2028", "जुड़ाव: रिश्ते सबसे आगे रहेंगे"], ["2029", "दिशा: आप कैसा काम चाहते हैं, यह और साफ़ होगा"]];
-const YEARS = [["2027", "Building: a year to finish what you started"], ["2028", "Connection: relationships take the front seat"], ["2029", "Direction: a clearer sense of the work you want"]];
 
 export default function SampleReport() {
-  const { lang } = useLang();
-  const hi = lang === "hi";
-  const sample = hi ? SAMPLE_HI : SAMPLE;
+  const { lang: site, tr } = useLang();
+  const lang = site === "hi" ? "hi" : "en";
+  const t = TEXT[lang];
+  const u = UI[lang];
+  const sections = SAMPLE.sections[lang];
+  const palm = buildPalmSnapshot(SAMPLE.handShape, SAMPLE.seed, lang);
+  const lucky = getLuckyCard(SAMPLE.chart);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function download() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { generateReportPdf } = await import("@/lib/generateReportPdf");
+      await generateReportPdf({
+        brand: "Palmara",
+        tagline: "Vedic Palm Readings",
+        name: lang === "hi" ? "अनन्या (सैंपल)" : "Ananya (Sample)",
+        sections,
+        snapshot: palm,
+        chart: SAMPLE.chart,
+        lang,
+      });
+    } catch (err) {
+      console.error("Sample PDF failed:", err);
+      setFailed(true);
+    }
+    setBusy(false);
+  }
+
   return (
-    <div className="theme-dark legal-page">
+    <div className="theme-dark">
       <SiteHeader />
       <CreatorMotion />
-      <main className="wrap wrap-narrow legal">
-        <h1>{hi ? "सैंपल रिपोर्ट" : "Sample report"}</h1>
-        <p><strong>{hi ? "यह एक सैंपल है, किसी असली ग्राहक की रीडिंग नहीं।" : "This is a sample, not a real customer's reading."}</strong> {hi ? "हमने इसे यह दिखाने के लिए लिखा है कि Palmara रिपोर्ट कैसी दिखती है। असली रिपोर्ट इससे लंबी होती है।" : "We wrote it to show what a Palmara report looks like. It is shorter than a real one."}</p>
-        <p className="updated">{hi ? "सैंपल हाथ: पृथ्वी तत्व, मुड़ी हुई हृदय रेखा, सीधी मस्तिष्क रेखा" : "Sample hand: Earth type, curved heart line, straight head line"}</p>
-        {REPORT_SECTIONS.map((sec) => (
-          <section key={sec.id} data-reveal style={{ "--lx-ease": "cubic-bezier(0.22, 1, 0.36, 1)" }}>
-            <h2>{sec.title[lang]}</h2>
-            {sample[sec.id] ? <p>{sample[sec.id]}</p> : <ul>{(hi ? YEARS_HI : YEARS).map(([y, t]) => <li key={y}><strong>{y}</strong>: {t}</li>)}</ul>}
+      <main className="wrap wrap-narrow sample-report">
+        <h1>{t.title}</h1>
+        <p className="sample-note"><strong>{t.note}</strong> {t.intro}</p>
+        <p className="sample-birth">{t.birth}</p>
+        <button type="button" className="btn btn-secondary" onClick={download} disabled={busy}>{busy ? t.pdfBusy : t.pdf}</button>
+        {failed && <p role="alert">{t.pdfError}</p>}
+
+        <div className="section-list">
+          <BirthChartSnapshotCard
+            chart={SAMPLE.chart}
+            lang={lang}
+            title={tr("birth_chart_title")}
+            approxNote={tr("birth_chart_approx_note")}
+            ascendantLabel={tr("birth_chart_ascendant_label")}
+            moonLabel={tr("birth_chart_moon_label")}
+            nakshatraLabel={tr("birth_chart_nakshatra_label")}
+            sunLabel={tr("birth_chart_sun_label")}
+          />
+          <PalmSnapshotCard
+            title={tr("palm_snapshot_title")}
+            items={[
+              { label: `${tr("palm_snapshot_hand_label")} — ${palm.handShape.label}`, text: palm.handShape.text },
+              { label: tr("palm_snapshot_heart_label"), text: palm.heartLine.text },
+              { label: tr("palm_snapshot_fate_label"), text: palm.fateLine.text },
+            ]}
+          />
+          {REPORT_SECTIONS.map((s) => {
+            const d = sections[s.id];
+            return s.kind === "timeline"
+              ? <PathAheadCard key={s.id} title={s.title[lang]} hook={d.hook} years={d.years.map((y) => ({ ...y, insight: `${y.year}: ${y.insight}` }))} />
+              : <SectionCard key={s.id} title={s.title[lang]} hook={d.hook} preview={d.preview} deepDive={d.deepDive} />;
+          })}
+          <SectionCard title={t.closing} preview={sections.closingSynthesis} deepDive={t.closingNote} />
+        </div>
+
+        <div className="extras">
+          <section className="extras-block">
+            <h2 className="extras-title">{t.extras}</h2>
+            <p className="extras-sub">{t.extrasSub}</p>
+            {EXTRAS.map((id) => (
+              <div key={id} className="extra-item">
+                <div className="extra-head">
+                  <div>
+                    <div className="extra-name">{PRODUCT_COPY[id][lang].name}</div>
+                    <div className="extra-line">{PRODUCT_COPY[id][lang].line}</div>
+                  </div>
+                  <span className="upsell-price">₹{PRODUCTS[id].price}</span>
+                </div>
+                {id === "lucky" && (
+                  <div className="lucky-mini">
+                    <strong className="sample-lucky">{t.luckyTitle}</strong>
+                    <span className="lucky-swatch" style={{ background: lucky.hex }}>{lucky.number}</span>
+                    <dl>
+                      <dt>{u.lucky_colour}</dt><dd>{lucky.colour[lang]}</dd>
+                      <dt>{u.lucky_day}</dt><dd>{lucky.day[lang]}</dd>
+                      <dt>{u.lucky_gem}</dt><dd>{lucky.gem[lang]}</dd>
+                      <dt>{u.lucky_direction}</dt><dd>{lucky.direction[lang]}</dd>
+                    </dl>
+                    <p className="extra-note">{u.lucky_note}</p>
+                  </div>
+                )}
+              </div>
+            ))}
           </section>
-        ))}
-        <p>{hi ? "हस्तरेखा आत्म-चिंतन की एक परंपरा है, वैज्ञानिक रूप से सिद्ध भविष्यवाणी नहीं।" : "Palm reading is a tradition for reflection, not a scientifically proven prediction."}</p>
-        <p><Link href="/get-reading" className="lx-btn" style={{ background: "#f6d77a", color: "#4a0d16" }}>{hi ? "मेरी रीडिंग पाएँ" : "Get My Reading"}</Link></p>
+        </div>
+
+        <p className="sample-note">{t.honest}</p>
+        <Link href="/get-reading" className="lx-btn">{t.cta}</Link>
       </main>
       <SiteFooter creators />
     </div>
