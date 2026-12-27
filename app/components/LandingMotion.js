@@ -27,6 +27,19 @@ export default function LandingMotion() {
       { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
     );
     document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+    // Language switch re-renders blocks keyed by their (translated) text, so
+    // brand-new [data-reveal] nodes appear; watch for them too, otherwise they
+    // stay invisible (Hindi "Why Palmara", "Why astrology" cards etc.).
+    const mo = new MutationObserver((muts) => {
+      muts.forEach((m) =>
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          if (n.matches?.("[data-reveal]") && !n.classList.contains("is-in")) io.observe(n);
+          n.querySelectorAll?.("[data-reveal]:not(.is-in)").forEach((el) => io.observe(el));
+        })
+      );
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
 
     const header = document.querySelector(".lx-header");
     const hero = document.querySelector(".lx-hero");
@@ -140,6 +153,7 @@ export default function LandingMotion() {
     document.addEventListener("click", onClick, true);
 
     return () => {
+      mo.disconnect();
       io.disconnect();
       cancelAnimationFrame(raf);
       lenis?.destroy();
