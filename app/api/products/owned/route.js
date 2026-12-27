@@ -12,7 +12,7 @@ export async function GET(request) {
     const supabase = getSupabase();
     const [{ data: report }, { data: purchases }] = await Promise.all([
       supabase.from("reports").select("paid, addon_mantra, name, dob, birth_time, birth_time_unknown, birth_place, chart").eq("id", reportId).maybeSingle(),
-      supabase.from("purchases").select("items, paid, content, input").eq("report_id", reportId).eq("paid", true)
+      supabase.from("purchases").select("id, items, paid, content, input").eq("report_id", reportId).eq("paid", true)
         .order("created_at", { ascending: true }),
     ]);
     if (!report) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -22,7 +22,9 @@ export async function GET(request) {
     if (report.addon_mantra && report.paid) owned.add("mantra");
     const content = {};
     const inputs = {};
+    const credits = [];
     for (const p of purchases || []) {
+      if (p.items.includes("second_person")) credits.push({ id: p.id, used: !!p.content?.redeemed_report_id });
       expandItems(p.items).forEach((id) => {
         owned.add(id);
         delete content[id]; // a newer purchase (new question/partner) replaces the older answer
@@ -35,6 +37,7 @@ export async function GET(request) {
       items: [...owned],
       content,
       inputs,
+      credits,
       person: report.paid
         ? { name: report.name, dob: report.dob, time: report.birth_time_unknown ? null : report.birth_time, place: report.birth_place, chart: report.chart }
         : null,

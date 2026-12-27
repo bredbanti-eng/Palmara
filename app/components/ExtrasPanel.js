@@ -5,9 +5,10 @@ import { PRODUCTS } from "@/lib/products";
 import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 import { getLuckyCard } from "@/lib/lucky";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
+import { KOOTA_LABELS } from "@/lib/gunaMilan";
 
 const AI_ITEMS = ["love", "money", "career", "forecast_2027", "milan", "question"];
-const OWNED_ORDER = ["mantra", "lucky", "kundli_print", ...AI_ITEMS];
+const OWNED_ORDER = ["audio", "mantra", "lucky", "kundli_print", ...AI_ITEMS, "second_person"];
 
 // Post-payment area shown under a paid reading (on the result screen and
 // on /report/[id]): what they've bought, opened in place, plus one-click
@@ -24,6 +25,10 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   const [question, setQuestion] = useState("");
   const [msg, setMsg] = useState("");
   const [buying, setBuying] = useState(null);
+  const [brideIs, setBrideIs] = useState("partner");
+  const [audio, setAudio] = useState(null); // { loading } | { url } | { script } | { error }
+  const [speaking, setSpeaking] = useState(false);
+  const [copied, setCopied] = useState(null);
 
   const checkout = useRazorpayCheckout({ reportId, name: owned?.person?.name || "" });
 
@@ -85,13 +90,54 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     await downloadLuckyCard({ name: person.name, card, lang });
   }
 
+  async function loadAudio() {
+    setAudio({ loading: true });
+    try {
+      const res = await fetch("/api/products/audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reportId, lang }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "error");
+      setAudio(data.url ? { url: data.url } : { script: data.script });
+    } catch (e) {
+      setAudio({ error: e.message });
+    }
+  }
+
+  // Fallback when recorded audio couldn't be made: read the script aloud
+  // with the phone/laptop's own voice.
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      return setSpeaking(false);
+    }
+    const ut = new SpeechSynthesisUtterance(text);
+    ut.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    ut.rate = 0.95;
+    ut.onend = () => setSpeaking(false);
+    window.speechSynthesis.speak(ut);
+    setSpeaking(true);
+  }
+
+  async function copyGift(id) {
+    const link = `${window.location.origin}/get-reading?credit=${id}`;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {}
+    setCopied(id);
+    setTimeout(() => setCopied(null), 2000);
+  }
+
   async function buy(item) {
     setMsg("");
     let input = null;
     if (PRODUCTS[item].needs === "partner") {
       if (formFor !== item) return setFormFor(item);
       if (!partner.name.trim() || !partner.dob || !partner.birthPlace.trim()) return setMsg(lang === "hi" ? "साथी का नाम, जन्म तिथि और स्थान भरें।" : "Please fill partner's name, date of birth and place.");
-      input = { partner: { ...partner, birthTimeUnknown: !partner.birthTime } };
+      input = { partner: { ...partner, birthTimeUnknown: !partner.birthTime }, brideIs };
     }
     if (PRODUCTS[item].needs === "question") {
       if (formFor !== item) return setFormFor(item);
@@ -122,11 +168,13 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     "forecast_2027",
     "milan",
     "question",
+    "audio",
+    "second_person",
     "lucky",
     "kundli_print",
     "mantra",
-  ].filter((x) => !has(x) || x === "question" || x === "milan");
-  // question and milan can be bought again (a new question / another partner)
+  ].filter((x) => !has(x) || PRODUCTS[x].repeatable);
+  // repeatable ones (question, milan, gift reading) can be bought again
   const singleWorth = ["love", "money", "career"].reduce((s, x) => s + PRODUCTS[x].price, 0);
 
   return (
@@ -142,6 +190,9 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
                   {id === "question" && owned.inputs?.question?.question && <div className="extra-line">“{owned.inputs.question.question}”</div>}
                   {id === "milan" && owned.inputs?.milan?.partner?.name && <div className="extra-line">{person.name} + {owned.inputs.milan.partner.name}</div>}
                 </div>
+                {id === "audio" && !audio?.url && !audio?.script && (
+                  <button className="lx-btn extra-btn" disabled={audio?.loading} onClick={loadAudio}>{u.listen}</button>
+                )}
                 {id === "mantra" && (
                   <a className="lx-btn extra-btn" href="/mantra-companion.pdf" download>{u.download_pdf}</a>
                 )}
@@ -155,6 +206,38 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
                   <button className="lx-btn extra-btn" onClick={() => openAi(id)}>{openItem === id ? u.hide : u.open}</button>
                 )}
               </div>
+
+              {id === "audio" && audio && (
+                <div className="extra-body">
+                  {audio.loading && <p className="extra-wait"><span className="spinner" /> {u.preparing_audio}</p>}
+                  {audio.error && <p className="extra-wait">{audio.error} <button className="extra-link" onClick={loadAudio}>{u.retry}</button></p>}
+                  {audio.url && (
+                    <>
+                      <audio className="extra-audio" controls preload="metadata" src={audio.url} />
+                      <a className="extra-link" href={audio.url} download="Palmara-audio-reading.wav">{u.download_audio}</a>
+                    </>
+                  )}
+                  {audio.script && (
+                    <button className="lx-btn extra-btn" onClick={() => speak(audio.script)}>{speaking ? u.stop : u.device_voice}</button>
+                  )}
+                </div>
+              )}
+
+              {id === "second_person" && (
+                <div className="extra-body">
+                  <p className="extra-note">{u.gift_ready}</p>
+                  {(owned.credits || []).map((c, i) => (
+                    <div key={c.id} className="gift-row">
+                      <span>#{i + 1}</span>
+                      {c.used ? (
+                        <span className="extra-line">{u.gift_used}</span>
+                      ) : (
+                        <button className="lx-btn extra-btn" onClick={() => copyGift(c.id)}>{copied === c.id ? u.copied : u.copy_link}</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {id === "lucky" && lucky && (
                 <div className="lucky-mini">
@@ -205,6 +288,12 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
                     <label>{u.partner_dob}<input type="date" value={partner.dob} onChange={(e) => setPartner({ ...partner, dob: e.target.value })} /></label>
                     <label>{u.partner_time}<input type="time" value={partner.birthTime} onChange={(e) => setPartner({ ...partner, birthTime: e.target.value })} /></label>
                     <input placeholder={u.partner_place} value={partner.birthPlace} onChange={(e) => setPartner({ ...partner, birthPlace: e.target.value })} />
+                    <label>{u.bride_label}
+                      <select value={brideIs} onChange={(e) => setBrideIs(e.target.value)}>
+                        <option value="me">{u.bride_me}</option>
+                        <option value="partner">{u.bride_partner}</option>
+                      </select>
+                    </label>
                   </div>
                 )}
                 {formFor === id && id === "question" && (
@@ -236,6 +325,32 @@ function ExtraContent({ item, c, facts, u, lang }) {
     <div className="extra-content">
       <h4>{c.title}</h4>
       {c.intro && <p className="extra-intro">{c.intro}</p>}
+      {item === "milan" && facts?.guna && (
+        <div className="guna">
+          <div className="guna-top">
+            <span className="guna-score">{facts.guna.total}<small>/36</small></span>
+            <span>
+              <b>{u.guna_title}</b>
+              <br />
+              {u[`guna_${facts.guna.band}`]}
+            </span>
+          </div>
+          <table className="guna-table">
+            <tbody>
+              {Object.entries(facts.guna.scores).map(([k, v]) => (
+                <tr key={k}>
+                  <td>{KOOTA_LABELS[k][lang]}</td>
+                  <td>{v}/{facts.guna.max[k]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {(facts.guna.nadiDosha || facts.guna.bhakootDosha) && (
+            <p className="extra-note">{[facts.guna.nadiDosha && u.nadi_dosha, facts.guna.bhakootDosha && u.bhakoot_dosha].filter(Boolean).join(" · ")}</p>
+          )}
+          <p className="extra-note">{u.guna_note}</p>
+        </div>
+      )}
       {item === "milan" && facts && (
         <div className="milan-facts">
           <div><b>{u.you}</b>: {facts.youMoon || "—"} · {dosha(facts.youMangal)}</div>

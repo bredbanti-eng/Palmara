@@ -2527,3 +2527,15 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .upsell-form { display: grid; gap: 8px; margin-top: 6px; }
 .upsell-form label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--ink-soft); }
 .upsell-form input, .upsell-form textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--panel-deep); background: var(--panel); color: var(--ink); font: inherit; font-size: 0.95rem; }
+.extra-audio { width: 100%; margin-bottom: 8px; }
+.gift-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.upsell-form select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--panel-deep); background: var(--panel); color: var(--ink); font: inherit; }
+.guna { margin: 12px 0; padding: 14px; border-radius: 12px; border: 1px solid var(--gold); }
+.guna-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-size: 0.92rem; color: var(--ink); }
+.guna-score { font: 2.4rem "Rozha One", serif; color: var(--maroon); line-height: 1; }
+.theme-dark .guna-score { color: var(--gold); }
+.guna-score small { font-size: 1rem; color: var(--ink-soft); }
+.guna-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.guna-table td { padding: 6px 0; border-top: 1px solid var(--panel-deep); color: var(--ink); }
+.guna-table td:last-child { text-align: right; font-weight: 700; }
+.credit-banner { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold); color: var(--ink); font-weight: 600; }

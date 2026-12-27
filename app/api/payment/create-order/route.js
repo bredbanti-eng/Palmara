@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { getSupabase } from "@/lib/supabaseClient";
-import { priceOrder, expandItems } from "@/lib/products";
+import { PRODUCTS, priceOrder, expandItems } from "@/lib/products";
 
 // Creates a Razorpay order for the reading (+ add-ons / bundle) or for one
 // post-payment extra. The amount is always computed here from
@@ -27,7 +27,7 @@ export async function POST(request) {
     if (context === "upsell") {
       if (!report.paid) return NextResponse.json({ error: "Unlock the reading first" }, { status: 400 });
       const item = priced.items[0];
-      if (!["milan", "question"].includes(item)) {
+      if (!PRODUCTS[item].repeatable) {
         const { data: prev } = await supabase.from("purchases").select("items").eq("report_id", reportId).eq("paid", true);
         const ownedNow = new Set(expandItems((prev || []).flatMap((p) => p.items)));
         if (report.addon_mantra) ownedNow.add("mantra");

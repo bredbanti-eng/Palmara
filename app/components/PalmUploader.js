@@ -13,6 +13,7 @@ import BirthChartSnapshotCard from "./BirthChartSnapshotCard";
 import StickyUnlockBar from "./StickyUnlockBar";
 import UnlockLanguageModal from "./UnlockLanguageModal";
 import ExtrasPanel from "./ExtrasPanel";
+import { UI } from "@/lib/productCopy";
 import { IconUpload, IconAlert, IconCheck } from "./icons";
 import { classifyHandShape, seedFromLandmarks } from "@/lib/handClassifier";
 import { generateReportPdf, generateReportPdfBase64 } from "@/lib/generateReportPdf";
@@ -56,6 +57,14 @@ export default function PalmUploader() {
   // to know whether the Mantra Companion bump was selected on *this*
   // checkout, and it's bound before that choice is made.
   const addonMantraRef = useRef(false);
+  // Gift reading: /get-reading?credit=<purchaseId> unlocks without payment.
+  const [credit, setCredit] = useState(null);
+  const [creditError, setCreditError] = useState("");
+  const [redeeming, setRedeeming] = useState(false);
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("credit");
+    if (c && /^[0-9a-f-]{36}$/i.test(c)) setCredit(c);
+  }, []);
 
   const steps = [tr("stepper_upload"), tr("stepper_details"), tr("stepper_reading")];
   const stepIndex = reportId ? 2 : handShape ? 1 : 0;
@@ -279,10 +288,31 @@ export default function PalmUploader() {
     setShowLangModal(true);
   }
 
-  function chooseReportLanguage(chosenLang, items, addonMantra) {
+  async function chooseReportLanguage(chosenLang, items, addonMantra) {
     reportLangRef.current = chosenLang;
     addonMantraRef.current = addonMantra;
     setLang(chosenLang);
+    if (credit) {
+      setRedeeming(true);
+      setCreditError("");
+      try {
+        const res = await fetch("/api/products/redeem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ purchaseId: credit, reportId }),
+        });
+        const data = await res.json();
+        if (data.ok) handlePaymentSuccess(["reading"]);
+        else {
+          setCreditError(data.error || "This gift link could not be used.");
+          setCredit(null); // fall back to normal paid unlock
+        }
+      } catch {
+        setCreditError("This gift link could not be used.");
+      }
+      setRedeeming(false);
+      return;
+    }
     checkout.buy({ items });
   }
 
@@ -293,6 +323,9 @@ export default function PalmUploader() {
       <canvas ref={canvasRef} style={{ display: "none" }} />
 
       <Stepper steps={steps} current={stepIndex} />
+
+      {credit && !paid && <p className="credit-banner">{UI[lang === "hi" ? "hi" : "en"].credit_banner}</p>}
+      {creditError && <p className="credit-banner">{creditError}</p>}
 
       {status === "idle" && (
         <div className="dropzone fade-in">
@@ -481,7 +514,8 @@ export default function PalmUploader() {
 
       <UnlockLanguageModal
         open={showLangModal}
-        loading={checkout.loading}
+        creditMode={!!credit}
+        loading={checkout.loading || redeeming}
         onContinue={({ lang: chosenLang, items, addonMantra }) => {
           setShowLangModal(false);
           chooseReportLanguage(chosenLang, items, addonMantra);
