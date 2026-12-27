@@ -279,7 +279,7 @@ function Donut({ data }) {
   );
 }
 
-function MomentumGraph({ months }) {
+export function MomentumGraph({ months }) {
   const W = 340, H = 160;
   const n = months.length || 1;
   const xs = months.map((_, i) => 20 + (i * (W - 40)) / Math.max(n - 1, 1));

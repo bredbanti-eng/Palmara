@@ -12,10 +12,10 @@ import { useLang } from "./components/LangProvider";
 // All four are live. Only the palm reading needs a palm photo; the other
 // three are bought with birth details alone on their own /buy pages.
 const PRODUCTS = [
-  { id: "palm", img: "/images/product-palm.webp", live: true },
-  { id: "match", img: "/images/product-match.webp", live: true, price: 149, href: "/buy/milan" },
-  { id: "forecast", img: "/images/product-forecast.webp", live: true, price: 99, href: "/buy/forecast_2027" },
-  { id: "bundle", img: "/images/product-bundle.webp", live: true, price: 199, href: "/buy/trio" },
+  { id: "palm", img: "/images/product-palm.webp", live: true, href: "/palm-reading" },
+  { id: "match", img: "/images/product-match.webp", live: true, price: 149, href: "/kundli-milan" },
+  { id: "forecast", img: "/images/product-forecast.webp", live: true, price: 99, href: "/2027-forecast" },
+  { id: "bundle", img: "/images/product-bundle.webp", live: true, price: 199, href: "/love-money-career" },
 ];
 
 export default function LandingPage() {
