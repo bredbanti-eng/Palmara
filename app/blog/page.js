@@ -1,6 +1,6 @@
-import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import { BlogIndexContent } from "../components/BlogParts";
 import { POSTS } from "@/lib/blogPosts";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://palmara.in";
@@ -12,24 +12,14 @@ export const metadata = {
   openGraph: { title: "Palmistry & Kundli Blog | Palmara", description: "Guides to Indian palmistry and Vedic astrology.", url: `${SITE}/blog`, type: "website" },
 };
 
+const cards = POSTS.map(({ slug, pair, title, description, readMins, lang }) => ({ slug, pair, title, description, readMins, lang: lang || "en" }));
+
 export default function BlogIndex() {
   return (
     <div className="theme-dark blog">
       <SiteHeader />
       <main className="wrap blog-wrap">
-        <p className="lx-kicker">PALMARA JOURNAL</p>
-        <h1 className="blog-h1">Palmistry &amp; Kundli guides</h1>
-        <p className="blog-lead">Simple, honest explainers on Hast Rekha and Vedic astrology.</p>
-        <div className="blog-list">
-          {POSTS.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
-              <span className="blog-meta">{p.readMins} min read</span>
-              <h2>{p.title}</h2>
-              <p>{p.description}</p>
-              <span className="blog-more">Read article →</span>
-            </Link>
-          ))}
-        </div>
+        <BlogIndexContent posts={cards} />
       </main>
       <SiteFooter />
     </div>
