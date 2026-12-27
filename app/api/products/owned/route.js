@@ -23,8 +23,14 @@ export async function GET(request) {
     const content = {};
     const inputs = {};
     const credits = [];
+    const questions = [];
+    let qLeft = 0;
+    let monthly = null;
     for (const p of purchases || []) {
       if (p.items.includes("second_person")) credits.push({ id: p.id, used: !!p.content?.redeemed_report_id });
+      if (p.items.includes("question")) questions.push({ id: p.id, question: p.input?.question || "", answered: !!(p.content?.question?.en || p.content?.question?.hi) });
+      if (p.items.includes("qpack3")) qLeft += Math.max(0, 3 - (p.content?.used || 0));
+      if (p.items.includes("monthly_year")) monthly = { validUntil: p.content?.validUntil || null, months: Object.keys(p.content?.months || {}).sort().reverse() };
       expandItems(p.items).forEach((id) => {
         owned.add(id);
         delete content[id]; // a newer purchase (new question/partner) replaces the older answer

@@ -12,7 +12,7 @@ import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 import { SAMPLE_FULL } from "@/lib/sampleFullReport";
 import FullReport from "../components/FullReport";
 
-const EXTRAS = ["love", "money", "career", "forecast_2027", "milan", "question", "lucky", "kundli_print", "mantra"];
+const EXTRAS = ["love", "money", "career", "forecast_2027", "milan", "monthly_year", "qpack3", "question", "lucky", "kundli_print", "mantra"];
 
 const TEXT = {
   en: {

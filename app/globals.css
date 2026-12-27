@@ -2711,3 +2711,6 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .buy-also-card s { color: var(--mu); font-weight: 400; font-size: 12px; }
 .sample-extra-link { color: inherit; text-decoration: none; display: block; }
 .sample-extra-link .upsell-price::after { content: " →"; }
+.extra-subitem { border-top: 1px dashed var(--panel-deep); padding: 10px 0 2px; margin-top: 8px; }
+.fr .extras-block { padding: 22px 18px; }
+.fr .extras-block p { text-align: left; }

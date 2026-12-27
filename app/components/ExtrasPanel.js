@@ -15,7 +15,8 @@ function to12(t) {
 }
 
 const AI_ITEMS = ["love", "money", "career", "forecast_2027", "milan", "question"];
-const OWNED_ORDER = ["audio", "mantra", "lucky", "kundli_print", ...AI_ITEMS, "second_person"];
+const OWNED_ORDER = ["audio", "mantra", "lucky", "kundli_print", ...AI_ITEMS.filter((x) => x !== "question"), "second_person"];
+import { monthKey, monthLabel } from "@/lib/monthlyForecastClient";
 
 // Post-payment area shown under a paid reading (on the result screen and
 // on /report/[id]): what they've bought, opened in place, plus one-click
@@ -36,6 +37,8 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   const [audio, setAudio] = useState(null); // { loading } | { url } | { script } | { error }
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState(null);
+  const [packQ, setPackQ] = useState("");
+  const [asking, setAsking] = useState(false);
 
   const checkout = useRazorpayCheckout({ reportId, name: owned?.person?.name || "" });
 
@@ -53,11 +56,15 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   const autoOpened = useRef(false);
   useEffect(() => {
     if (!autoOpen || autoOpened.current || !owned?.items) return;
-    const first = AI_ITEMS.find((x) => owned.items.includes(x));
-    if (first) {
-      autoOpened.current = true;
-      openAi(first);
+    autoOpened.current = true;
+    const first = AI_ITEMS.find((x) => x !== "question" && owned.items.includes(x));
+    if (first) return openAi(first);
+    if (owned.monthly) {
+      const m = monthKey();
+      return openAi("monthly", { key: `m:${m}`, month: m });
     }
+    const q = (owned.questions || [])[0];
+    if (q) openAi("question", { key: `q:${q.id}`, purchaseId: q.id });
   }, [owned, autoOpen]);
 
   const chartOnly = owned?.kind === "chart";
@@ -65,9 +72,27 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   const has = (id) => owned.items.includes(id);
   const person = owned.person || {};
 
-  async function openAi(item) {
-    if (openItem === item) return setOpenItem(null);
-    setOpenItem(item);
+  async function openAi(item, opts = {}) {
+    const key = opts.key || item;
+    if (openItem === key) return setOpenItem(null);
+    setOpenItem(key);
+    if (key !== item) {
+      if (texts[key]?.content && texts[key].lang === lang) return;
+      setTexts((t) => ({ ...t, [key]: { loading: true } }));
+      try {
+        const res = await fetch("/api/products/content", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reportId, item, lang, purchaseId: opts.purchaseId, month: opts.month }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error === "expired" ? u.expired : data.error || "error");
+        setTexts((t) => ({ ...t, [key]: { content: data.content, facts: data.facts, lang } }));
+      } catch (e) {
+        setTexts((t) => ({ ...t, [key]: { error: e.message } }));
+      }
+      return;
+    }
     const cached = owned.content?.[item]?.[lang];
     if (cached) {
       setTexts((t) => ({ ...t, [item]: { content: cached, facts: owned.content?.[item]?.facts } }));
@@ -89,17 +114,17 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     }
   }
 
-  async function downloadPdf(item) {
-    const content = texts[item]?.content;
+  async function downloadPdf(item, key = item) {
+    const content = texts[key]?.content;
     if (!content) return;
     const { generateThemedExtraPdf } = await import("@/lib/fullReportPdf");
     await generateThemedExtraPdf({
       name: person.name,
       extra: content,
-      facts: texts[item]?.facts,
+      facts: texts[key]?.facts,
       lang,
-      fileName: `Palmara-${item}`,
-      heading: PRODUCT_COPY[item][lang].name,
+      fileName: `Palmara-${key.replace(/[^a-z0-9-]/gi, "-")}`,
+      heading: (PRODUCT_COPY[item] || PRODUCT_COPY.monthly_year)[lang].name,
     });
   }
 
@@ -183,6 +208,46 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     }
   }
 
+  async function askWithCredit() {
+    const q = packQ.trim();
+    if (q.length < 5 || q.length > 500) return setMsg(u.question_ph);
+    setAsking(true);
+    setMsg("");
+    try {
+      const res = await fetch("/api/products/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reportId, question: q }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "error");
+      setPackQ("");
+      await load();
+      openAi("question", { key: `q:${data.purchaseId}`, purchaseId: data.purchaseId });
+    } catch (e) {
+      setMsg(e.message);
+    }
+    setAsking(false);
+  }
+
+  const renderAiBody = (key, item) =>
+    openItem === key && (
+      <div className="extra-body">
+        {texts[key]?.loading && (
+          <p className="extra-wait">
+            <span className="spinner" /> {u.writing}
+          </p>
+        )}
+        {texts[key]?.error && <p className="extra-wait">{texts[key].error}</p>}
+        {texts[key]?.content && <ExtraContent item={item} c={texts[key].content} facts={texts[key].facts} u={u} lang={lang} />}
+        {texts[key]?.content && (
+          <button className="lx-btn extra-btn extra-btn--ghost" onClick={() => downloadPdf(item, key)}>
+            {u.download_pdf}
+          </button>
+        )}
+      </div>
+    );
+
+  const questions = owned.questions || [];
+  const thisMonth = monthKey();
+  const monthsShown = owned.monthly ? [thisMonth, ...(owned.monthly.months || []).filter((m) => m !== thisMonth)] : [];
+
   const ownedExtras = OWNED_ORDER.filter(has);
   const lucky = has("lucky") ? getLuckyCard(person.chart) : null;
 
@@ -192,6 +257,8 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     ...["love", "money", "career"].filter((x) => !has(x)),
     "forecast_2027",
     "milan",
+    "monthly_year",
+    "qpack3",
     "question",
     "audio",
     "second_person",
@@ -296,6 +363,68 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
         </section>
       )}
 
+      {(owned.monthly || has("qpack3") || questions.length > 0) && (
+        <section className="extras-block">
+          {owned.monthly && (
+            <div className="extra-item">
+              <div className="extra-head">
+                <div>
+                  <div className="extra-name">{PRODUCT_COPY.monthly_year[lang].name}</div>
+                  {owned.monthly.validUntil && (
+                    <div className="extra-line">
+                      {u.active_until} {new Date(owned.monthly.validUntil).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" })}
+                    </div>
+                  )}
+                </div>
+              </div>
+              {monthsShown.map((m) => (
+                <div key={m} className="extra-subitem">
+                  <div className="extra-head">
+                    <div className="extra-line">{monthLabel(m, lang)}</div>
+                    <button className="lx-btn extra-btn" onClick={() => openAi("monthly", { key: `m:${m}`, month: m })}>
+                      {openItem === `m:${m}` ? u.hide : u.open}
+                    </button>
+                  </div>
+                  {renderAiBody(`m:${m}`, "monthly")}
+                </div>
+              ))}
+              <p className="extra-note">{u.monthly_note}</p>
+            </div>
+          )}
+
+          {(has("qpack3") || questions.length > 0) && (
+            <div className="extra-item">
+              <div className="extra-name">{u.your_questions}</div>
+              {has("qpack3") && (
+                <p className="extra-line" style={{ marginTop: 4 }}>
+                  {owned.qLeft > 0 ? u.q_left.replace("{n}", owned.qLeft) : u.q_none}
+                </p>
+              )}
+              {owned.qLeft > 0 && (
+                <div className="upsell-form" style={{ marginBottom: 10 }}>
+                  <textarea rows={3} maxLength={500} placeholder={u.question_ph} value={packQ} onChange={(e) => setPackQ(e.target.value)} />
+                  <button className="lx-btn extra-btn" disabled={asking} onClick={askWithCredit}>
+                    {asking ? <span className="spinner spinner--on-dark" /> : u.ask_now}
+                  </button>
+                </div>
+              )}
+              {msg && <p className="extras-msg">{msg}</p>}
+              {questions.map((q) => (
+                <div key={q.id} className="extra-subitem">
+                  <div className="extra-head">
+                    <div className="extra-line">“{q.question}”</div>
+                    <button className="lx-btn extra-btn" onClick={() => openAi("question", { key: `q:${q.id}`, purchaseId: q.id })}>
+                      {openItem === `q:${q.id}` ? u.hide : u.open}
+                    </button>
+                  </div>
+                  {renderAiBody(`q:${q.id}`, "question")}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {upsells.length > 0 && (
         <section className="extras-block">
           <h3 className="extras-title">{u.more_title}</h3>
@@ -346,7 +475,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
 
 function ExtraContent({ item, c, facts, u, lang }) {
   const dosha = (m) => (m ? `${m.present ? u.mangal_yes : u.mangal_no} (${u.mars_in} ${m.house})` : u.mangal_unknown);
-  const tipLabel = lang === "hi" ? "इस हफ़्ते करें" : "Try this week";
+  const tipLabel = item === "monthly" ? (lang === "hi" ? "इस महीने करें" : "This month") : lang === "hi" ? "इस हफ़्ते करें" : "Try this week";
   const bestLabel = lang === "hi" ? "किसके लिए सबसे अच्छा" : "Best for";
   return (
     <div className="fr fr-extra">

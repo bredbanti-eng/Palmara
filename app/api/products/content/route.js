@@ -6,6 +6,7 @@ import { computeVedicChart } from "@/lib/vedicChart";
 import { chartSummary, mangalDosha } from "@/lib/chartSummary";
 import { gunaMilan, KOOTA_LABELS } from "@/lib/gunaMilan";
 import { getRashiName } from "@/lib/vedicKnowledge";
+import { writeMonthlyForecast, monthKey } from "@/lib/monthlyForecast";
 
 export const maxDuration = 120;
 
@@ -124,8 +125,9 @@ Write a Kundli Milan compatibility reading for the two of them in 8 sections: yo
 
 export async function POST(request) {
   try {
-    const { reportId, item, lang: rawLang } = await request.json();
+    const { reportId, item, lang: rawLang, purchaseId, month } = await request.json();
     const lang = rawLang === "hi" ? "hi" : "en";
+    if (item === "monthly") return monthly(reportId, lang, month);
     if (!reportId || !PRODUCTS[item]?.ai) return NextResponse.json({ error: "Bad request" }, { status: 400 });
 
     const supabase = getSupabase();
@@ -136,7 +138,9 @@ export async function POST(request) {
       .eq("paid", true)
       .order("created_at", { ascending: false }); // latest first: a new question or partner gets its own answer
 
-    const purchase = (purchases || []).find((p) => expandItems(p.items).includes(item));
+    const purchase = purchaseId
+      ? (purchases || []).find((p) => p.id === purchaseId && expandItems(p.items).includes(item))
+      : (purchases || []).find((p) => expandItems(p.items).includes(item));
     if (!purchase) return NextResponse.json({ error: "Not purchased" }, { status: 403 });
 
     const cached = purchase.content?.[item]?.[lang];
@@ -176,4 +180,32 @@ export async function POST(request) {
     console.error("content generation failed:", err);
     return NextResponse.json({ error: "Unexpected error" }, { status: 500 });
   }
+}
+
+// Monthly forecast subscribers: this month's (or a past month's) forecast,
+// written once per language and kept on the subscription purchase.
+async function monthly(reportId, lang, month) {
+  const supabase = getSupabase();
+  const { data: subs } = await supabase
+    .from("purchases")
+    .select("id, content")
+    .eq("report_id", reportId)
+    .eq("paid", true)
+    .contains("items", ["monthly_year"])
+    .order("created_at", { ascending: false });
+  const sub = (subs || [])[0];
+  if (!sub) return NextResponse.json({ error: "Not purchased" }, { status: 403 });
+  const ym = /^\d{4}-\d{2}$/.test(month || "") ? month : monthKey();
+  const cached = sub.content?.months?.[ym]?.[lang];
+  if (cached) return NextResponse.json({ content: cached, month: ym });
+  if (ym !== monthKey()) return NextResponse.json({ error: "Not available" }, { status: 404 });
+  if (sub.content?.validUntil && new Date(sub.content.validUntil) < new Date()) return NextResponse.json({ error: "expired" }, { status: 403 });
+  const { data: report } = await supabase.from("reports").select("name, chart, kind").eq("id", reportId).single();
+  const res = await writeMonthlyForecast(report, ym, lang);
+  if (!res) return NextResponse.json({ error: "Could not write this right now. Please try again." }, { status: 502 });
+  const { data: fresh } = await supabase.from("purchases").select("content").eq("id", sub.id).single();
+  const c = fresh?.content || {};
+  const months = { ...(c.months || {}), [ym]: { ...((c.months || {})[ym] || {}), [lang]: res } };
+  await supabase.from("purchases").update({ content: { ...c, months } }).eq("id", sub.id);
+  return NextResponse.json({ content: res, month: ym });
 }

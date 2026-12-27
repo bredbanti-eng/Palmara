@@ -32,6 +32,14 @@ const GETS = {
   love: { en: ["7 detailed sections on love and marriage", "The kind of partner who suits you", "A practical tip in every section, plus PDF"], hi: ["प्रेम और विवाह पर 7 विस्तृत हिस्से", "कैसा साथी आपके लिए सही है", "हर हिस्से में काम की सलाह, साथ में PDF"] },
   money: { en: ["7 detailed sections on money and wealth", "How you earn best, and your money traps", "A practical tip in every section, plus PDF"], hi: ["धन और संपत्ति पर 7 विस्तृत हिस्से", "आप सबसे अच्छा कैसे कमाते हैं, और पैसों के जाल", "हर हिस्से में काम की सलाह, साथ में PDF"] },
   career: { en: ["7 detailed sections on career and purpose", "Fields and roles that suit you", "A practical tip in every section, plus PDF"], hi: ["करियर और उद्देश्य पर 7 विस्तृत हिस्से", "आपके लिए सही क्षेत्र और काम", "हर हिस्से में काम की सलाह, साथ में PDF"] },
+  qpack3: {
+    en: ["3 questions to use whenever you like, no expiry", "Each answer is a detailed 5-part reading from your chart", "Ask straight from your report page; download each answer as PDF"],
+    hi: ["3 सवाल, जब चाहें तब पूछें, कोई समय-सीमा नहीं", "हर जवाब आपकी कुंडली से 5 हिस्सों में विस्तृत", "अपने रिपोर्ट पेज से सीधे पूछें; हर जवाब PDF में डाउनलोड करें"],
+  },
+  monthly_year: {
+    en: ["A new personal forecast on the 1st of every month, for 12 months", "Built from that month's real planet positions read against your chart", "Work & money, love & family, mind & health, and the best use of the month", "Arrives by email and stays on your report page; one payment, no auto-debit"],
+    hi: ["12 महीनों तक, हर महीने की 1 तारीख़ को नया निजी भविष्यफल", "उस महीने के असली ग्रहों को आपकी कुंडली से मिलाकर", "काम और पैसा, प्रेम और परिवार, मन और सेहत, और महीने का सबसे अच्छा इस्तेमाल", "ईमेल पर आता है और रिपोर्ट पेज पर रहता है; एक बार भुगतान, कोई ऑटो-डेबिट नहीं"],
+  },
   question: { en: ["A detailed 5-part answer from your birth chart", "Your choices and the next steps, explained simply", "Downloadable PDF"], hi: ["आपकी कुंडली से 5 हिस्सों में विस्तृत जवाब", "आपके विकल्प और अगले कदम, आसान भाषा में", "डाउनलोड करने लायक PDF"] },
 };
 
@@ -124,7 +132,7 @@ export default function BuyPage({ params }) {
   const copy = PRODUCT_COPY[item][lang];
   const bump = BUMPS[item];
   const total = PRODUCTS[item].price + (bumpOn && bump ? bump.price : 0);
-  const others = ["milan", "forecast_2027", "trio"].filter((x) => x !== item && !(bumpOn && bump?.item === x));
+  const others = ["milan", "forecast_2027", "trio", "monthly_year", "qpack3"].filter((x) => x !== item && !(bumpOn && bump?.item === x));
 
   async function submit(e) {
     e.preventDefault();
