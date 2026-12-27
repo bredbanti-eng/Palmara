@@ -3,7 +3,7 @@ import { getSupabase } from "@/lib/supabaseClient";
 import { callGeminiJSON } from "@/lib/gemini";
 import { chartSummary } from "@/lib/chartSummary";
 import { factsForPrompt } from "@/lib/reportFacts";
-import { HAND_SHAPE_TRAITS, HEART_LINE_PROMPT_TEXT, FATE_LINE_PROMPT_TEXT, getPalmFacts } from "@/lib/palmSnapshot";
+import { HAND_SHAPE_TRAITS } from "@/lib/palmSnapshot";
 
 export const maxDuration = 120;
 
@@ -53,10 +53,9 @@ function langLine(lang) {
 }
 
 function context(report) {
-  const { heartLine, fateLine } = getPalmFacts(report.seed ?? 1);
   const shape = HAND_SHAPE_TRAITS[report.hand_shape] ? report.hand_shape : "earth";
   return `Person: ${report.name}. Born ${report.dob}${report.birth_time_unknown ? " (birth time unknown)" : report.birth_time ? ` at ${report.birth_time}` : ""} in ${report.birth_place}.
-Palm (Samudrik Shastra): ${shape} hand — ${HAND_SHAPE_TRAITS[shape].en} Heart line ${HEART_LINE_PROMPT_TEXT[heartLine].en}. Fate line ${FATE_LINE_PROMPT_TEXT[fateLine].en}. (Head and life line were not measured: describe them as what is traditionally typical for this hand type, phrased "hands like yours usually…", never as something seen.)
+Palm (Samudrik Shastra): ${shape} hand — ${HAND_SHAPE_TRAITS[shape].en} Only the hand SHAPE was read from the photo. None of the four lines (heart, head, life, fate) were measured: for each, describe what is traditionally typical for this hand type, phrased "hands like yours usually…" / "hands like yours often…", never as something seen in their palm. Line titles must also be phrased as typical patterns (e.g. "Usually steady and well-defined"), not as observations.
 Chart:
 ${chartSummary(report.chart)}
 ${report.chart ? factsForPrompt(report) : ""}`;

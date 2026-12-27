@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const MSGS = {
   en: [
-    "Reading the lines of your palm…",
+    "Reading your hand type…",
     "Placing your nine planets in your Kundli…",
     "Working out your life periods (dasha)…",
     "Writing about your love life and marriage…",
@@ -13,7 +13,7 @@ const MSGS = {
     "Adding the finishing touches…",
   ],
   hi: [
-    "आपकी हथेली की रेखाएँ पढ़ी जा रही हैं…",
+    "आपके हाथ का प्रकार पढ़ा जा रहा है…",
     "आपकी कुंडली में नौ ग्रह बिठाए जा रहे हैं…",
     "आपकी जीवन दशाएँ निकाली जा रही हैं…",
     "आपके प्रेम और विवाह के बारे में लिखा जा रहा है…",
