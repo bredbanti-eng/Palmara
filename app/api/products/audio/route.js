@@ -4,7 +4,7 @@ import { callGeminiJSON } from "@/lib/gemini";
 import { expandItems } from "@/lib/products";
 import { ttsPcm, pcmToWav } from "@/lib/tts";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const SCRIPT_SCHEMA = {
   type: "OBJECT",
@@ -47,15 +47,15 @@ export async function POST(request) {
       const source = JSON.stringify((lang === "hi" ? report.sections_hi : report.sections_en) || report.full_text_en || report.full_text || "").slice(0, 14000);
       const script = await callGeminiJSON(
         `You are a warm Indian astrologer recording a personal audio message for ${report.name}.
-Turn this written palm + Vedic chart reading into a spoken script of about 450 words in ${lang === "hi" ? "natural spoken Hindi (Devanagari, everyday words, not heavy Sanskrit)" : "simple, warm Indian English"}.
-Speak directly to them ("you"). Start by greeting them by name. Cover their nature, love, career and money, and the years ahead, then close with an encouraging line and "— Palmara".
+Turn this written palm + Vedic chart reading into a spoken script of about 700 words (around 5 minutes) in ${lang === "hi" ? "natural spoken Hindi (Devanagari, everyday words, not heavy Sanskrit)" : "simple, warm Indian English"}.
+Speak directly to them ("you") like a caring elder on a voice note: natural pauses, small asides like "and you know what…", relatable everyday examples. Start by greeting them warmly by name. Cover their nature, love, career and money, and the years ahead, then close with an encouraging line and "— Palmara".
 No headings, no lists, no symbols, no emojis: only sentences meant to be heard. Never promise outcomes. Do not add facts that are not in the reading.
-Return it split into exactly 2 parts of roughly equal length, each ending at a sentence break.
+Return it split into exactly 3 parts of roughly equal length, each ending at a sentence break.
 
 Reading:
 ${source}`,
         SCRIPT_SCHEMA,
-        { timeoutMs: 30000 }
+        { timeoutMs: 45000, generationConfig: { maxOutputTokens: 12000 } }
       );
       if (script?.quotaExceeded) return NextResponse.json({ error: "Busy right now. Please try again in a minute." }, { status: 429 });
       parts = script?.parts?.filter(Boolean);

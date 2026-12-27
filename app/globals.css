@@ -2546,3 +2546,4 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .guna-table td { padding: 6px 0; border-top: 1px solid var(--panel-deep); color: var(--ink); }
 .guna-table td:last-child { text-align: right; font-weight: 700; }
 .credit-banner { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold); color: var(--ink); font-weight: 600; }
+.extra-tip { margin: 10px 0 4px !important; padding: 10px 12px; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; background: rgba(212, 166, 74, 0.1); font-size: 0.95rem; }
