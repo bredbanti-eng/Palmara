@@ -1,0 +1,46 @@
+import { NextResponse } from "next/server";
+import { getSupabase } from "@/lib/supabaseClient";
+import { expandItems } from "@/lib/products";
+
+// What this report's owner has paid for, plus any extras already written.
+// The report id works like the existing /report/[id] link: whoever has it
+// can see that one report.
+export async function GET(request) {
+  const reportId = new URL(request.url).searchParams.get("reportId");
+  if (!reportId) return NextResponse.json({ error: "Missing reportId" }, { status: 400 });
+  try {
+    const supabase = getSupabase();
+    const [{ data: report }, { data: purchases }] = await Promise.all([
+      supabase.from("reports").select("paid, addon_mantra, name, dob, birth_time, birth_time_unknown, birth_place, chart").eq("id", reportId).maybeSingle(),
+      supabase.from("purchases").select("items, paid, content, input").eq("report_id", reportId).eq("paid", true)
+        .order("created_at", { ascending: true }),
+    ]);
+    if (!report) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    const owned = new Set();
+    if (report.paid) owned.add("reading");
+    if (report.addon_mantra && report.paid) owned.add("mantra");
+    const content = {};
+    const inputs = {};
+    for (const p of purchases || []) {
+      expandItems(p.items).forEach((id) => {
+        owned.add(id);
+        delete content[id]; // a newer purchase (new question/partner) replaces the older answer
+      });
+      Object.assign(content, p.content || {});
+      if (p.input) for (const id of p.items) inputs[id] = p.input;
+    }
+    return NextResponse.json({
+      paid: !!report.paid,
+      items: [...owned],
+      content,
+      inputs,
+      person: report.paid
+        ? { name: report.name, dob: report.dob, time: report.birth_time_unknown ? null : report.birth_time, place: report.birth_place, chart: report.chart }
+        : null,
+    });
+  } catch (err) {
+    console.error("owned lookup failed:", err);
+    return NextResponse.json({ error: "Lookup failed" }, { status: 500 });
+  }
+}

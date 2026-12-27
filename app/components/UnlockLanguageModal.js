@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { IconX, IconCheck, IconBook, IconSparkle } from "./icons";
 import { t } from "@/lib/i18n";
-import { BASE_PRICE_INR, MANTRA_ADDON_PRICE_INR } from "@/lib/pricing";
+import { PRODUCTS } from "@/lib/products";
+import { PRODUCT_COPY, UI } from "@/lib/productCopy";
+
+const ADDONS = ["mantra", "lucky", "kundli_print"];
+const PACK = PRODUCTS.complete_pack;
+const PACK_WORTH = PACK.includes.reduce((sum, id) => sum + PRODUCTS[id].price, 0);
 
 const CONFETTI = [
   { dx: "-26px", dy: "-18px", color: "var(--gold)" },
@@ -23,7 +28,8 @@ const CONFETTI = [
 export default function UnlockLanguageModal({ open, loading, onContinue, onClose }) {
   const [phase, setPhase] = useState("language");
   const [chosenLang, setChosenLang] = useState(null);
-  const [addonSelected, setAddonSelected] = useState(false);
+  const [selected, setSelected] = useState([]); // add-on ids
+  const [pack, setPack] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
 
   // Reset to a clean first phase every time the modal is reopened, rather
@@ -33,7 +39,8 @@ export default function UnlockLanguageModal({ open, loading, onContinue, onClose
     if (open) {
       setPhase("language");
       setChosenLang(null);
-      setAddonSelected(false);
+      setSelected([]);
+      setPack(false);
     }
   }, [open]);
 
@@ -44,19 +51,31 @@ export default function UnlockLanguageModal({ open, loading, onContinue, onClose
     setPhase("bump");
   }
 
-  function toggleAddon() {
-    setAddonSelected((prev) => {
-      const next = !prev;
-      if (next) setBurstKey((k) => k + 1);
-      return next;
+  function toggleAddon(id) {
+    setPack(false);
+    setSelected((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      setBurstKey((k) => k + 1);
+      return [...prev, id];
     });
   }
 
-  function handleContinue() {
-    onContinue({ lang: chosenLang, addonMantra: addonSelected });
+  function togglePack() {
+    setPack((p) => {
+      if (!p) setBurstKey((k) => k + 1);
+      return !p;
+    });
   }
 
-  const total = BASE_PRICE_INR + (addonSelected ? MANTRA_ADDON_PRICE_INR : 0);
+  const items = pack ? ["complete_pack"] : ["reading", ...selected];
+
+  function handleContinue() {
+    onContinue({ lang: chosenLang, items, addonMantra: pack || selected.includes("mantra") });
+  }
+
+  const total = items.reduce((sum, id) => sum + PRODUCTS[id].price, 0);
+  const u = UI[chosenLang === "hi" ? "hi" : "en"];
+  const L = chosenLang === "hi" ? "hi" : "en";
 
   return (
     <div
@@ -110,69 +129,64 @@ export default function UnlockLanguageModal({ open, loading, onContinue, onClose
               {chosenLang === "hi" ? "‹ भाषा बदलें" : "‹ change language"}
             </button>
 
-            <div className="bump-card">
+            <button
+              type="button"
+              className={`pack-card ${pack ? "pack-card--on" : ""}`}
+              onClick={togglePack}
+              disabled={loading}
+              aria-pressed={pack}
+            >
               <span className="bump-badge">
                 <IconSparkle size={11} />
-                {t(chosenLang, "addon_badge")}
+                {u.pack_badge}
                 <IconSparkle size={11} />
               </span>
-
-              <div className="bump-icon-wrap">
-                <IconBook size={26} />
-                <IconSparkle size={13} className="bump-sparkle bump-sparkle--1" />
-                <IconSparkle size={9} className="bump-sparkle bump-sparkle--2" />
-                <IconSparkle size={8} className="bump-sparkle bump-sparkle--3" />
-              </div>
-
-              <h3 className="bump-heading">{t(chosenLang, "addon_heading")}</h3>
-              <p className="bump-body">{t(chosenLang, "addon_body")}</p>
-
-              <ul className="bump-bullets">
-                <li>
-                  <IconCheck size={13} />
-                  {t(chosenLang, "addon_bullet_1")}
-                </li>
-                <li>
-                  <IconCheck size={13} />
-                  {t(chosenLang, "addon_bullet_2")}
-                </li>
-                <li>
-                  <IconCheck size={13} />
-                  {t(chosenLang, "addon_bullet_3")}
-                </li>
-              </ul>
-
-              <label
-                className={`bump-checkbox-row ${addonSelected ? "bump-checkbox-row--checked" : ""}`}
-              >
-                <span className="bump-checkbox-box">
-                  {addonSelected && <IconCheck size={13} />}
+              <span className="pack-top">
+                <span className="pack-name">{PRODUCT_COPY.complete_pack[L].name}</span>
+                <span className="pack-price">
+                  <span className="bump-price-was">{u.pack_worth} ₹{PACK_WORTH}</span>
+                  <span className="bump-price-now">₹{PACK.price}</span>
                 </span>
-                <input
-                  type="checkbox"
-                  checked={addonSelected}
-                  onChange={toggleAddon}
-                  disabled={loading}
-                  className="bump-checkbox-input"
-                />
-                <span className="bump-checkbox-label">{t(chosenLang, "addon_checkbox_label")}</span>
-                <span className="bump-price-tag">
-                  <span className="bump-price-was">{t(chosenLang, "addon_price_was")}</span>
-                  <span className="bump-price-now">{t(chosenLang, "addon_price_now")}</span>
+              </span>
+              <span className="pack-line">{PRODUCT_COPY.complete_pack[L].line}</span>
+              <span className="pack-cta">
+                <span className="bump-checkbox-box">{pack && <IconCheck size={13} />}</span>
+                {pack ? u.pack_chosen : u.pack_choose}
+              </span>
+              {pack && (
+                <span key={burstKey} className="confetti-burst" aria-hidden="true">
+                  {CONFETTI.map((c, i) => (
+                    <i key={i} className="confetti-dot" style={{ "--dx": c.dx, "--dy": c.dy, background: c.color, animationDelay: `${i * 0.03}s` }} />
+                  ))}
                 </span>
+              )}
+            </button>
 
-                {addonSelected && (
-                  <span key={burstKey} className="confetti-burst" aria-hidden="true">
-                    {CONFETTI.map((c, i) => (
-                      <i
-                        key={i}
-                        className="confetti-dot"
-                        style={{ "--dx": c.dx, "--dy": c.dy, background: c.color, animationDelay: `${i * 0.03}s` }}
-                      />
-                    ))}
-                  </span>
-                )}
-              </label>
+            <p className="addon-or">{u.or_addons}</p>
+
+            <div className={`addon-list ${pack ? "addon-list--muted" : ""}`}>
+              {ADDONS.map((id) => {
+                const on = !pack && selected.includes(id);
+                return (
+                  <label key={id} className={`bump-checkbox-row addon-row ${on ? "bump-checkbox-row--checked" : ""}`}>
+                    <span className="bump-checkbox-box">{on && <IconCheck size={13} />}</span>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => toggleAddon(id)}
+                      disabled={loading}
+                      className="bump-checkbox-input"
+                    />
+                    <span className="addon-text">
+                      <span className="bump-checkbox-label">{PRODUCT_COPY[id][L].name}</span>
+                      <span className="addon-line">{PRODUCT_COPY[id][L].line}</span>
+                    </span>
+                    <span className="bump-price-tag">
+                      <span className="bump-price-now">+₹{PRODUCTS[id].price}</span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
 
             <button

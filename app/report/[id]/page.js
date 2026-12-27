@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SiteHeader from "../../components/SiteHeader";
+import ExtrasPanel from "@/app/components/ExtrasPanel";
 import { useLang } from "../../components/LangProvider";
 import { IconAlert } from "../../components/icons";
 import SectionCard from "../../components/SectionCard";
@@ -159,11 +160,14 @@ export default function ReportPage({ params }) {
                       })}
                     </div>
                     {report.paid && (
-                      <div className="result-actions">
-                        <button className="btn btn-secondary" onClick={handleDownload} disabled={downloading}>
-                          {downloading ? tr("preparing_pdf") : tr("download_pdf_again")}
-                        </button>
-                      </div>
+                      <>
+                        <div className="result-actions">
+                          <button className="btn btn-secondary" onClick={handleDownload} disabled={downloading}>
+                            {downloading ? tr("preparing_pdf") : tr("download_pdf_again")}
+                          </button>
+                        </div>
+                        <ExtrasPanel reportId={params.id} lang={lang} />
+                      </>
                     )}
                   </>
                 );
@@ -177,6 +181,7 @@ export default function ReportPage({ params }) {
                       {downloading ? tr("preparing_pdf") : tr("download_pdf_again")}
                     </button>
                   </div>
+                  <ExtrasPanel reportId={params.id} lang={lang} />
                 </>
               ) : (
                 <div className="report-card report-card--teaser">{report.teaser_text}</div>

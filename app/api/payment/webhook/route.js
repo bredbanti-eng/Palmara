@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getSupabase } from "@/lib/supabaseClient";
+import { markPurchasePaid } from "@/lib/markPurchasePaid";
 
 // Server-to-server backstop for the client-side /verify-payment call: if a
 // user pays but closes the tab before the checkout handler fires (flaky
@@ -37,12 +38,18 @@ export async function POST(request) {
 
   if (event.event === "payment.captured") {
     const orderId = event.payload?.payment?.entity?.order_id;
+    const paymentId = event.payload?.payment?.entity?.id;
     if (orderId) {
-      const { error } = await getSupabase()
-        .from("reports")
-        .update({ paid: true })
-        .eq("razorpay_order_id", orderId);
-      if (error) console.error("Webhook: could not mark report paid:", error);
+      const supabase = getSupabase();
+      const purchase = await markPurchasePaid(supabase, orderId, paymentId).catch((e) => {
+        console.error("Webhook: markPurchasePaid failed:", e);
+        return null;
+      });
+      if (!purchase) {
+        // Older orders (before the purchases table): unlock by order id as before.
+        const { error } = await supabase.from("reports").update({ paid: true }).eq("razorpay_order_id", orderId);
+        if (error) console.error("Webhook: could not mark report paid:", error);
+      }
     }
   }
 

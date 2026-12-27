@@ -12,6 +12,7 @@ import PalmSnapshotCard from "./PalmSnapshotCard";
 import BirthChartSnapshotCard from "./BirthChartSnapshotCard";
 import StickyUnlockBar from "./StickyUnlockBar";
 import UnlockLanguageModal from "./UnlockLanguageModal";
+import ExtrasPanel from "./ExtrasPanel";
 import { IconUpload, IconAlert, IconCheck } from "./icons";
 import { classifyHandShape, seedFromLandmarks } from "@/lib/handClassifier";
 import { generateReportPdf, generateReportPdfBase64 } from "@/lib/generateReportPdf";
@@ -64,7 +65,7 @@ export default function PalmUploader() {
   const checkout = useRazorpayCheckout({
     reportId,
     name,
-    onPaid: () => handlePaymentSuccess(),
+    onPaid: (items) => handlePaymentSuccess(items),
   });
 
   // Cycle the "writing your reading" message so a 5-20s wait doesn't look
@@ -234,7 +235,8 @@ export default function PalmUploader() {
     setIsDownloading(false);
   }
 
-  async function handlePaymentSuccess() {
+  async function handlePaymentSuccess(items) {
+    if (Array.isArray(items) && items.includes("mantra")) addonMantraRef.current = true;
     setPaid(true);
     setAddonPurchased(addonMantraRef.current);
     setEmailModalStatus("sending");
@@ -277,11 +279,11 @@ export default function PalmUploader() {
     setShowLangModal(true);
   }
 
-  function chooseReportLanguage(chosenLang, addonMantra) {
+  function chooseReportLanguage(chosenLang, items, addonMantra) {
     reportLangRef.current = chosenLang;
     addonMantraRef.current = addonMantra;
     setLang(chosenLang);
-    checkout.payNow({ addonMantra });
+    checkout.buy({ items });
   }
 
   const generatingMessages = tr("generating_messages");
@@ -459,12 +461,8 @@ export default function PalmUploader() {
                 <button className="btn btn-secondary" onClick={handleDownloadPdf} disabled={isDownloading}>
                   {isDownloading ? tr("preparing_pdf") : tr("download_pdf_again")}
                 </button>
-                {addonPurchased && (
-                  <a className="btn btn-secondary" href="/mantra-companion.pdf" download>
-                    {tr("download_addon_pdf")}
-                  </a>
-                )}
               </div>
+              <ExtrasPanel reportId={reportId} lang={lang} />
               <div className="card upsell-card fade-up stagger-2">
                 <UpsellCTA reportId={reportId} />
               </div>
@@ -484,9 +482,9 @@ export default function PalmUploader() {
       <UnlockLanguageModal
         open={showLangModal}
         loading={checkout.loading}
-        onContinue={({ lang: chosenLang, addonMantra }) => {
+        onContinue={({ lang: chosenLang, items, addonMantra }) => {
           setShowLangModal(false);
-          chooseReportLanguage(chosenLang, addonMantra);
+          chooseReportLanguage(chosenLang, items, addonMantra);
         }}
         onClose={() => setShowLangModal(false)}
       />
