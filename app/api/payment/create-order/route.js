@@ -21,11 +21,17 @@ export async function POST(request) {
     if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
 
     const supabase = getSupabase();
-    const { data: report, error: reportErr } = await supabase.from("reports").select("id, paid, addon_mantra").eq("id", reportId).single();
+    const { data: report, error: reportErr } = await supabase.from("reports").select("id, paid, addon_mantra, kind").eq("id", reportId).single();
     if (reportErr || !report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
 
-    if (context === "upsell") {
-      if (!report.paid) return NextResponse.json({ error: "Unlock the reading first" }, { status: 400 });
+    if (context === "upsell" || context === "standalone") {
+      if (context === "standalone" && report.kind !== "chart") return NextResponse.json({ error: "Bad order" }, { status: 400 });
+      if (context === "upsell" && !report.paid) {
+        // birth-details-only customers can add more extras once they've bought one
+        const { count } = await supabase.from("purchases").select("id", { count: "exact", head: true }).eq("report_id", reportId).eq("paid", true);
+        if (report.kind !== "chart" || !count) return NextResponse.json({ error: "Unlock the reading first" }, { status: 400 });
+        if (priced.items[0] === "audio") return NextResponse.json({ error: "Audio needs the full reading" }, { status: 400 });
+      }
       const item = priced.items[0];
       if (!PRODUCTS[item].repeatable) {
         const { data: prev } = await supabase.from("purchases").select("items").eq("report_id", reportId).eq("paid", true);

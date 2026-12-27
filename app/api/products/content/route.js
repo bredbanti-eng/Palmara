@@ -62,8 +62,11 @@ How to write (this is a paid reading, so it must feel personal, generous and wor
 - Plain text only inside fields: no markdown, no asterisks, no emojis.`;
 
 function personBlock(report) {
+  const palm = report.kind === "chart" || !report.hand_shape || report.hand_shape === "none"
+    ? "No palm photo was given for this reading: use the birth chart only and never mention a palm, hand or lines."
+    : `Hand type (Samudrik Shastra): ${report.hand_shape}.`;
   return `Person: ${report.name}. Born ${report.dob}${report.birth_time_unknown ? " (birth time unknown)" : report.birth_time ? ` at ${report.birth_time}` : ""} in ${report.birth_place}.
-Hand type (Samudrik Shastra): ${report.hand_shape}.
+${palm}
 ${chartSummary(report.chart)}`;
 }
 
@@ -84,7 +87,7 @@ Title: personal, with their first name. Intro: 4-5 warm sentences that make them
     return { schema: FORECAST_SCHEMA, prompt: `${base}\n\nWrite a month-by-month guide for January to December 2027 (all 12 months, month names in ${L}). For each month: theme (3-6 words), focus (5-7 conversational sentences covering work/money, love/family and their own mind/health energy for that month, and tie it to the season or festivals of that month where natural, e.g. Holi in March, Diwali in Oct/Nov), bestFor (one line: what this month is best used for), and care (2-3 gentle sentences on what to be mindful of). Base it on their Moon sign, Ascendant and planets as general traditional guidance, not exact transit predictions; never claim exact dates of events. Title with their first name. Intro: 5-6 sentences describing the overall feel of 2027 for them. Closing: 4-5 encouraging sentences.` };
   }
   if (item === "question") {
-    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nThey asked this question: "${input?.question}"\nAnswer it like a caring astrologer who has really thought about their situation, in 5 sections: what's really behind this question for you; what your chart says about it (name the relevant placements and explain them simply); what your hand adds; what to keep in mind and the choices in front of you; what to do next, step by step. Each section: body of 170-230 words in 2-3 paragraphs (blank line between paragraphs) and a 1-2 sentence "tip". Title should restate the question briefly. Intro 4-5 sentences that show you understood the question; closing 4-5 reassuring sentences. If the question asks for a guaranteed prediction, medical, legal or financial advice, gently say astrology can't promise that and offer reflective guidance instead.` };
+    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nThey asked this question: "${input?.question}"\nAnswer it like a caring astrologer who has really thought about their situation, in 5 sections: what's really behind this question for you; what your chart says about it (name the relevant placements and explain them simply); what your hand adds (skip this one and split its space between the others if no palm was given); what to keep in mind and the choices in front of you; what to do next, step by step. Each section: body of 170-230 words in 2-3 paragraphs (blank line between paragraphs) and a 1-2 sentence "tip". Title should restate the question briefly. Intro 4-5 sentences that show you understood the question; closing 4-5 reassuring sentences. If the question asks for a guaranteed prediction, medical, legal or financial advice, gently say astrology can't promise that and offer reflective guidance instead.` };
   }
   if (item === "milan") {
     const p = input?.partner || {};
@@ -141,7 +144,7 @@ export async function POST(request) {
 
     const { data: report } = await supabase
       .from("reports")
-      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, chart")
+      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, kind, chart")
       .eq("id", reportId)
       .single();
     if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });

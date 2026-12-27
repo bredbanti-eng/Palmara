@@ -2682,3 +2682,12 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .fr-gbar b { font-size: 13px; }
 
 .fr:lang(hi) .fr-eyebrow, .fr:lang(hi) .fr-kicker, .fr:lang(hi) .fr-badge small, .fr:lang(hi) .fr-tip strong, .fr:lang(hi) .fr-facts small, .fr:lang(hi) .fr-tag { letter-spacing: 0; text-transform: none; }
+.buy { padding-top: 24px; padding-bottom: 60px; }
+.buy .fr { padding-bottom: 20px; }
+.buy-price { font-family: "Rozha One", serif; font-size: 40px; color: var(--g); margin: 14px 0 6px; }
+.buy-gets { margin: 0; padding-left: 20px; }
+.buy-gets li { margin-bottom: 6px; text-align: left; }
+.buy-field { display: grid; gap: 5px; margin: 0 0 12px; font-size: 14px; color: var(--mu); }
+.buy-field input, .buy-field select, .buy-field textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ln); background: rgba(0, 0, 0, 0.3); color: var(--cr); font: inherit; font-size: 16px; color-scheme: dark; }
+.buy-pay { width: 100%; border: 0; cursor: pointer; margin-top: 8px; }
+.buy-msg { color: #ffb4a8; font-size: 14px; }

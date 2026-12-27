@@ -9,13 +9,13 @@ import HandScroll from "./components/HandScroll";
 import { WhyAstrology, KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
 import { useLang } from "./components/LangProvider";
 
-// All four are live. The extras attach to a reading (they use the same
-// palm + birth chart), so their cards lead to /get-reading too.
+// All four are live. Only the palm reading needs a palm photo; the other
+// three are bought with birth details alone on their own /buy pages.
 const PRODUCTS = [
   { id: "palm", img: "/images/product-palm.webp", live: true },
-  { id: "match", img: "/images/product-match.webp", live: true, price: 149 },
-  { id: "forecast", img: "/images/product-forecast.webp", live: true, price: 99 },
-  { id: "bundle", img: "/images/product-bundle.webp", live: true, price: 199 },
+  { id: "match", img: "/images/product-match.webp", live: true, price: 149, href: "/buy/milan" },
+  { id: "forecast", img: "/images/product-forecast.webp", live: true, price: 99, href: "/buy/forecast_2027" },
+  { id: "bundle", img: "/images/product-bundle.webp", live: true, price: 199, href: "/buy/trio" },
 ];
 
 export default function LandingPage() {
@@ -98,7 +98,7 @@ export default function LandingPage() {
                 return (
                   <div key={p.id} className="lx-card3d" data-card3d={i}>
                     {p.live ? (
-                      <Link href="/get-reading" {...props}>
+                      <Link href={p.href || "/get-reading"} {...props}>
                         {body}
                       </Link>
                     ) : (

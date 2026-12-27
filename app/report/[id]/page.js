@@ -105,6 +105,29 @@ export default function ReportPage({ params }) {
             <p className="error-text" style={{ margin: 0 }}>Report not found.</p>
           </div>
         )}
+        {status === "ready" && report.kind === "chart" && (
+          <div className="fr">
+            <header className="fr-cover" style={{ padding: "40px 18px" }}>
+              <div className="fr-cover-in">
+                <div className="fr-brand">Palmara</div>
+                <h1 style={{ fontSize: "clamp(30px,7vw,44px)" }}>{report.name}</h1>
+                <div className="fr-born">
+                  {lang === "hi" ? "जन्म" : "Born"} {report.dob}
+                  {report.birth_time && !report.birth_time_unknown ? ` · ${report.birth_time}` : ""} · {report.birth_place}
+                </div>
+              </div>
+            </header>
+            <ExtrasPanel reportId={params.id} lang={lang} autoOpen />
+            <div className="fr-card" style={{ textAlign: "center" }}>
+              <p className="fr-center" style={{ marginBottom: 12 }}>
+                {lang === "hi"
+                  ? "अपनी हथेली और कुंडली की पूरी रीडिंग भी चाहिए? सिर्फ़ ₹99 में।"
+                  : "Want your full palm + birth chart reading too? Just ₹99."}
+              </p>
+              <a className="lx-btn" href="/get-reading">{lang === "hi" ? "मेरी रीडिंग पाएँ" : "Get My Reading"}</a>
+            </div>
+          </div>
+        )}
         {canFull && fullReport.full && (
           <div>
             <FullReport report={report} full={fullReport.full} lang={lang} onDownloadPdf={downloadFull} downloading={downloading} />
@@ -113,7 +136,7 @@ export default function ReportPage({ params }) {
         )}
         {canFull && !fullReport.full && !fullReport.error && <WritingReport lang={lang} />}
         {canFull && fullReport.error && !fullReport.full && <WritingReport lang={lang} error onRetry={fullReport.retry} />}
-        {status === "ready" && !(canFull && (fullReport.full || !fullReport.error)) && (
+        {status === "ready" && report.kind !== "chart" && !(canFull && (fullReport.full || !fullReport.error)) && (
           <div className="fade-up">
             <h1>{report.name}</h1>
             {(() => {

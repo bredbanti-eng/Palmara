@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PRODUCTS } from "@/lib/products";
 import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 import { getLuckyCard } from "@/lib/lucky";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
 import { KOOTA_LABELS } from "@/lib/gunaMilan";
+
+// <input type="time"> gives "18:05"; the chart code reads "6:05 PM".
+function to12(t) {
+  if (!t) return null;
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+}
 
 const AI_ITEMS = ["love", "money", "career", "forecast_2027", "milan", "question"];
 const OWNED_ORDER = ["audio", "mantra", "lucky", "kundli_print", ...AI_ITEMS, "second_person"];
@@ -14,7 +21,7 @@ const OWNED_ORDER = ["audio", "mantra", "lucky", "kundli_print", ...AI_ITEMS, "s
 // on /report/[id]): what they've bought, opened in place, plus one-click
 // extras. Everything is driven by /api/products/owned so a refresh or a
 // return visit shows the same thing.
-export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey = 0 }) {
+export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey = 0, autoOpen = false }) {
   const lang = rawLang === "hi" ? "hi" : "en";
   const u = UI[lang];
   const [owned, setOwned] = useState(null);
@@ -43,7 +50,18 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     if (reportId) load();
   }, [reportId, refreshKey, load]);
 
-  if (!owned?.paid) return null;
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (!autoOpen || autoOpened.current || !owned?.items) return;
+    const first = AI_ITEMS.find((x) => owned.items.includes(x));
+    if (first) {
+      autoOpened.current = true;
+      openAi(first);
+    }
+  }, [owned, autoOpen]);
+
+  const chartOnly = owned?.kind === "chart";
+  if (!owned || (!owned.paid && !(chartOnly && owned.items.length))) return null;
   const has = (id) => owned.items.includes(id);
   const person = owned.person || {};
 
@@ -144,7 +162,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     if (PRODUCTS[item].needs === "partner") {
       if (formFor !== item) return setFormFor(item);
       if (!partner.name.trim() || !partner.dob || !partner.birthPlace.trim()) return setMsg(lang === "hi" ? "साथी का नाम, जन्म तिथि और स्थान भरें।" : "Please fill partner's name, date of birth and place.");
-      input = { partner: { ...partner, birthTimeUnknown: !partner.birthTime }, brideIs };
+      input = { partner: { ...partner, birthTime: to12(partner.birthTime), birthTimeUnknown: !partner.birthTime }, brideIs };
     }
     if (PRODUCTS[item].needs === "question") {
       if (formFor !== item) return setFormFor(item);
@@ -180,7 +198,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
     "lucky",
     "kundli_print",
     "mantra",
-  ].filter((x) => !has(x) || PRODUCTS[x].repeatable);
+  ].filter((x) => (!has(x) || PRODUCTS[x].repeatable) && !(chartOnly && x === "audio"));
   // repeatable ones (question, milan, gift reading) can be bought again
   const singleWorth = ["love", "money", "career"].reduce((s, x) => s + PRODUCTS[x].price, 0);
 
