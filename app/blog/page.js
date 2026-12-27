@@ -1,7 +1,10 @@
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { BlogIndexContent } from "../components/BlogParts";
-import { POSTS } from "@/lib/blogPosts";
+import { livePosts } from "@/lib/blogPosts";
+
+// Checks every 30 minutes whether a new day's post should appear.
+export const revalidate = 1800;
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://palmara.in";
 
@@ -12,9 +15,8 @@ export const metadata = {
   openGraph: { title: "Palmistry & Kundli Blog | Palmara", description: "Guides to Indian palmistry and Vedic astrology.", url: `${SITE}/blog`, type: "website" },
 };
 
-const cards = POSTS.map(({ slug, pair, title, description, readMins, lang }) => ({ slug, pair, title, description, readMins, lang: lang || "en" }));
-
 export default function BlogIndex() {
+  const cards = livePosts().map(({ slug, pair, title, description, readMins, lang }) => ({ slug, pair, title, description, readMins, lang: lang || "en" }));
   return (
     <div className="theme-dark blog">
       <SiteHeader />
