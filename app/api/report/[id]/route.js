@@ -5,7 +5,7 @@ export async function GET(request, { params }) {
   try {
     let { data: report, error } = await getSupabase()
       .from("reports")
-      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, language, sections_en, sections_hi, chart, full_text, teaser_text, paid, kind")
+      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, language, sections_en, sections_hi, chart, full_text, teaser_text, paid, kind, palm_lines")
       .eq("id", params.id)
       .single();
 

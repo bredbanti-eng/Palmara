@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabaseClient";
 import { callGeminiJSON } from "@/lib/gemini";
 import { REPORT_SECTIONS, flattenSections } from "@/lib/reportSections";
-import { getPalmFacts, HAND_SHAPE_TRAITS, HEART_LINE_PROMPT_TEXT, FATE_LINE_PROMPT_TEXT } from "@/lib/palmSnapshot";
+import { HAND_SHAPE_TRAITS, linePromptText } from "@/lib/palmSnapshot";
 import { computeVedicChart } from "@/lib/vedicChart";
 import { getRashiName, getNakshatraInfo } from "@/lib/vedicKnowledge";
 
@@ -53,10 +53,9 @@ const SECTIONS_SCHEMA = {
   required: [...REPORT_SECTIONS.map((s) => s.id), "closingSynthesis"],
 };
 
-function buildSectionsPrompt({ handShape, seed, language, name, dob, birthTime, birthTimeUnknown, birthPlace, chart }) {
-  const { heartLine: heartLineKey, fateLine: fateLineKey } = getPalmFacts(seed);
-  const heartLine = HEART_LINE_PROMPT_TEXT[heartLineKey][language];
-  const fateLine = FATE_LINE_PROMPT_TEXT[fateLineKey][language];
+function buildSectionsPrompt({ handShape, seed, language, name, dob, birthTime, birthTimeUnknown, birthPlace, chart, palmLines }) {
+  const heartLine = linePromptText("heart", palmLines?.heart, language);
+  const fateLine = linePromptText("fate", palmLines?.fate, language);
   const traits = HAND_SHAPE_TRAITS[handShape]?.[language] || HAND_SHAPE_TRAITS.earth[language];
   const timeStr = birthTimeUnknown ? (language === "hi" ? "अज्ञात" : "unknown") : birthTime;
   const currentYear = new Date().getFullYear();
@@ -189,6 +188,13 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const { handShape, seed } = body;
+    // Buyer's own answers about their lines (optional). Only known values pass.
+    const pl = body.palmLines || {};
+    const palmLines = {
+      heart: ["deep", "faint"].includes(pl.heart) ? pl.heart : "unsure",
+      fate: ["high", "mid", "none"].includes(pl.fate) ? pl.fate : "unsure",
+    };
+    body.palmLines = palmLines;
 
     if (!handShape || typeof seed !== "number") {
       return NextResponse.json({ error: "Missing handShape or seed" }, { status: 400 });
@@ -233,6 +239,7 @@ export async function POST(request) {
       sections_hi: sectionsHi,
       full_text: flattenSections(sectionsEn),
       chart,
+      palm_lines: palmLines,
       paid: false,
     };
 

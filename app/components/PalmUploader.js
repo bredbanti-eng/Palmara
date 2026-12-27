@@ -13,6 +13,7 @@ import BirthChartSnapshotCard from "./BirthChartSnapshotCard";
 import StickyUnlockBar from "./StickyUnlockBar";
 import UnlockLanguageModal from "./UnlockLanguageModal";
 import ExtrasPanel from "./ExtrasPanel";
+import PalmLineQuestions from "./PalmLineQuestions";
 import FullReport from "./FullReport";
 import WritingReport from "./WritingReport";
 import { useFullReport } from "@/lib/useFullReport";
@@ -47,6 +48,7 @@ export default function PalmUploader() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [palmPhoto, setPalmPhoto] = useState(null); // stays in the browser, never uploaded
   const [details, setDetails] = useState(null);
+  const [palmLines, setPalmLines] = useState(null); // buyer's own answers about heart/fate lines
   const [isDownloading, setIsDownloading] = useState(false);
   const [generatingMsgIndex, setGeneratingMsgIndex] = useState(0);
   const [showLangModal, setShowLangModal] = useState(false);
@@ -74,7 +76,7 @@ export default function PalmUploader() {
   const steps = [tr("stepper_upload"), tr("stepper_details"), tr("stepper_reading")];
   const stepIndex = reportId ? 2 : handShape ? 1 : 0;
   const currentSections = lang === "hi" ? sectionsHi : sectionsEn;
-  const snapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, lang) : null;
+  const snapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, lang, palmLines) : null;
 
   const checkout = useRazorpayCheckout({
     reportId,
@@ -212,7 +214,7 @@ export default function PalmUploader() {
       setSeed(seedFromLandmarks(landmarks));
       await waitForMinimumScanTime();
       URL.revokeObjectURL(objectUrl);
-      setStatus("awaiting-details");
+      setStatus("palm-questions");
     } catch (err) {
       console.error(err);
       await waitForMinimumScanTime();
@@ -235,6 +237,7 @@ export default function PalmUploader() {
           handShape,
           seed,
           language: lang,
+          palmLines,
           ...details,
         }),
       });
@@ -304,7 +307,7 @@ export default function PalmUploader() {
         pdfBase64 = await generateFullReportPdfBase64({ report: reportForView, full, lang: emailLang, palmPhoto });
       } else {
         const emailSections = emailLang === "hi" ? sectionsHi : sectionsEn;
-        const emailSnapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, emailLang) : null;
+        const emailSnapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, emailLang, palmLines) : null;
         pdfBase64 = await generateReportPdfBase64({
           brand: "Palmara",
           tagline: "Vedic Palm Readings",
@@ -409,6 +412,16 @@ export default function PalmUploader() {
             <span>{tr("detecting")}</span>
           </div>
         </div>
+      )}
+
+      {status === "palm-questions" && (
+        <PalmLineQuestions
+          lang={lang}
+          onDone={(answers) => {
+            setPalmLines(answers);
+            setStatus("awaiting-details");
+          }}
+        />
       )}
 
       {status === "awaiting-details" && (

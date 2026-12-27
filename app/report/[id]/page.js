@@ -54,7 +54,7 @@ export default function ReportPage({ params }) {
     if (report.sections_en) {
       const sections = lang === "hi" ? report.sections_hi : report.sections_en;
       const snapshot =
-        report.hand_shape && report.seed != null ? buildPalmSnapshot(report.hand_shape, report.seed, lang) : null;
+        report.hand_shape && report.seed != null ? buildPalmSnapshot(report.hand_shape, report.seed, lang, report.palm_lines) : null;
       await generateReportPdf({
         brand: "Palmara",
         tagline: "Vedic Palm Readings",
@@ -144,7 +144,7 @@ export default function ReportPage({ params }) {
               if (sections) {
                 const snapshot =
                   report.hand_shape && report.seed != null
-                    ? buildPalmSnapshot(report.hand_shape, report.seed, lang)
+                    ? buildPalmSnapshot(report.hand_shape, report.seed, lang, report.palm_lines)
                     : null;
                 return (
                   <>

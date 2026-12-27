@@ -3,7 +3,7 @@ import { getSupabase } from "@/lib/supabaseClient";
 import { callGeminiJSON } from "@/lib/gemini";
 import { chartSummary } from "@/lib/chartSummary";
 import { factsForPrompt } from "@/lib/reportFacts";
-import { HAND_SHAPE_TRAITS } from "@/lib/palmSnapshot";
+import { HAND_SHAPE_TRAITS, linePromptText } from "@/lib/palmSnapshot";
 
 export const maxDuration = 120;
 
@@ -55,7 +55,11 @@ function langLine(lang) {
 function context(report) {
   const shape = HAND_SHAPE_TRAITS[report.hand_shape] ? report.hand_shape : "earth";
   return `Person: ${report.name}. Born ${report.dob}${report.birth_time_unknown ? " (birth time unknown)" : report.birth_time ? ` at ${report.birth_time}` : ""} in ${report.birth_place}.
-Palm (Samudrik Shastra): ${shape} hand — ${HAND_SHAPE_TRAITS[shape].en} Only the hand SHAPE was read from the photo. None of the four lines (heart, head, life, fate) were measured: for each, describe what is traditionally typical for this hand type, phrased "hands like yours usually…" / "hands like yours often…", never as something seen in their palm. Line titles must also be phrased as typical patterns (e.g. "Usually steady and well-defined"), not as observations.
+Palm (Samudrik Shastra): ${shape} hand — ${HAND_SHAPE_TRAITS[shape].en} Only the hand SHAPE was read from the photo; we never measured any line ourselves.
+Heart line: ${linePromptText("heart", report.palm_lines?.heart, "en")}.
+Fate line: ${linePromptText("fate", report.palm_lines?.fate, "en")}.
+Head line and life line: not measured; describe what is traditionally typical for this hand type, phrased "hands like yours usually…".
+For a line the person described themselves, say "you told us…" / "as you noticed…"; for any other line use "hands like yours usually…". Never say we saw a line in their photo. Line titles follow the same rule (e.g. "Deep and clear, as you told us" or "Usually steady and well-defined").
 Chart:
 ${chartSummary(report.chart)}
 ${report.chart ? factsForPrompt(report) : ""}`;
@@ -117,7 +121,7 @@ export async function POST(request) {
     const supabase = getSupabase();
     const { data: report } = await supabase
       .from("reports")
-      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, chart, paid, full_report")
+      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, chart, paid, full_report, palm_lines")
       .eq("id", reportId)
       .single();
     if (!report) return NextResponse.json({ error: "Not found" }, { status: 404 });

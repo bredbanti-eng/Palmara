@@ -2711,3 +2711,16 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .buy-also-card s { color: var(--mu); font-weight: 400; font-size: 12px; }
 .sample-extra-link { color: inherit; text-decoration: none; display: block; }
 .sample-extra-link .upsell-price::after { content: " →"; }
+.plq h3 { margin: 4px 0 6px; }
+.plq-step { font-size: 12px; letter-spacing: 1px; color: var(--gold); text-transform: uppercase; }
+.plq-sub { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 14px; }
+.plq-q { font-weight: 700; margin: 16px 0 2px; color: var(--ink); }
+.plq-hint { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 10px; }
+.plq-grid { display: grid; gap: 8px; margin-bottom: 8px; }
+.plq-3 { grid-template-columns: repeat(3, 1fr); }
+.plq-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 420px) { .plq-4 { grid-template-columns: repeat(2, 1fr); } }
+.plq-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; border: 1.5px solid var(--panel-deep); background: var(--panel); color: var(--ink); font: inherit; font-size: 0.84rem; cursor: pointer; line-height: 1.25; text-align: center; }
+.plq-opt.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 166, 74, 0.35); }
+.plq-pic { width: 58px; height: 72px; }
+.plq .btn-block { margin-top: 18px; }
