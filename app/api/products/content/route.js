@@ -4,6 +4,7 @@ import { callGeminiJSON } from "@/lib/gemini";
 import { PRODUCTS, expandItems } from "@/lib/products";
 import { computeVedicChart } from "@/lib/vedicChart";
 import { chartSummary, mangalDosha } from "@/lib/chartSummary";
+import { gunaMilan, KOOTA_LABELS } from "@/lib/gunaMilan";
 import { getRashiName } from "@/lib/vedicKnowledge";
 
 export const maxDuration = 60;
@@ -77,7 +78,15 @@ async function buildPrompt(item, report, input, lang) {
     const partnerChart = await computeVedicChart(p).catch(() => null);
     const mine = mangalDosha(report.chart);
     const theirs = mangalDosha(partnerChart);
+    const brideIsMe = input?.brideIs === "me";
+    const guna = brideIsMe ? gunaMilan(partnerChart, report.chart) : gunaMilan(report.chart, partnerChart);
+    const gunaLine = guna
+      ? `Ashtakoota Guna Milan (computed, ${brideIsMe ? `${p.name} as groom, ${report.name} as bride` : `${report.name} as groom, ${p.name} as bride`}): total ${guna.total}/36. ` +
+        Object.entries(guna.scores).map(([k, v]) => `${KOOTA_LABELS[k].en} ${v}/${guna.max[k]}`).join(", ") +
+        `.${guna.nadiDosha ? " Nadi Dosha present (same Nadi)." : ""}${guna.bhakootDosha ? " Bhakoot Dosha present." : ""} Traditionally 18+ is considered acceptable, 28+ very good. Explain the score calmly; a low koota is an area to work on, never a verdict.`
+      : "Guna Milan could not be computed.";
     const facts = {
+      guna,
       partnerChart,
       you: { moon: report.chart?.moonSignIndex, mangal: mine },
       partner: { moon: partnerChart?.moonSignIndex, mangal: theirs },
@@ -88,9 +97,10 @@ async function buildPrompt(item, report, input, lang) {
       facts,
       prompt: `${base}\n\nPartner: ${p.name}. Born ${p.dob}${p.birthTimeUnknown ? " (birth time unknown)" : p.birthTime ? ` at ${p.birthTime}` : ""} in ${p.birthPlace}.
 ${chartSummary(partnerChart)}
+${gunaLine}
 Mangal Dosha check — ${report.name}: ${doshaLine(mine)}. ${p.name}: ${doshaLine(theirs)}. (Traditionally, when both have it or neither has it, it is considered balanced.)
 
-Write a Kundli Milan compatibility reading for the two of them in 5 sections: emotional bond (compare Moon signs and nakshatras), communication and daily life, love and attraction (Venus, Mars), family and long-term goals, and the Mangal Dosha result explained calmly. Each section 90-140 words. Be balanced and kind: show strengths and areas to work on. Never say the match is bad or doomed.`,
+Write a Kundli Milan compatibility reading for the two of them in 6 sections: what the Guna Milan score means for them (mention the strongest and weakest kootas), emotional bond (compare Moon signs and nakshatras), communication and daily life, love and attraction (Venus, Mars), family and long-term goals, and the Mangal Dosha result explained calmly. Each section 90-140 words. Be balanced and kind: show strengths and areas to work on. Never say the match is bad or doomed.`,
     };
   }
   return null;
@@ -138,6 +148,7 @@ export async function POST(request) {
           partnerMoon: getRashiName(built.facts.partner.moon, lang) || null,
           youMangal: built.facts.you.mangal,
           partnerMangal: built.facts.partner.mangal,
+          guna: built.facts.guna,
         }
       : null;
 

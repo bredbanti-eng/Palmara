@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { PRODUCTS } from "@/lib/products";
 import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 
-const ADDONS = ["mantra", "lucky", "kundli_print"];
+const ADDONS = ["audio", "mantra", "lucky", "kundli_print", "second_person"];
 const PACK = PRODUCTS.complete_pack;
 const PACK_WORTH = PACK.includes.reduce((sum, id) => sum + PRODUCTS[id].price, 0);
 
@@ -25,7 +25,7 @@ const CONFETTI = [
 // first (bilingual, since we don't know the choice yet), then — once
 // picked — the same card swaps to the Mantra Companion order-bump offer in
 // the chosen language, with a running total, before checkout ever opens.
-export default function UnlockLanguageModal({ open, loading, onContinue, onClose }) {
+export default function UnlockLanguageModal({ open, loading, onContinue, onClose, creditMode = false }) {
   const [phase, setPhase] = useState("language");
   const [chosenLang, setChosenLang] = useState(null);
   const [selected, setSelected] = useState([]); // add-on ids
@@ -47,6 +47,7 @@ export default function UnlockLanguageModal({ open, loading, onContinue, onClose
   if (!open) return null;
 
   function pickLang(l) {
+    if (creditMode) return onContinue({ lang: l, items: ["reading"], addonMantra: false });
     setChosenLang(l);
     setPhase("bump");
   }
