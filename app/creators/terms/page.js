@@ -7,7 +7,7 @@ import { useLang } from "../../components/LangProvider";
 
 const EN = [
   ["Who can join", "You must be 18 or older, and own or manage the page you post from."],
-  ["Commission", "You earn on every Palmara product bought through your link. On your first 10 valid orders, you keep the first ₹99 of each order plus 20% of the rest. After that, you earn 20% of every order. We calculate this on the amount the customer pays, after discounts."],
+  ["Commission", "You earn on every Palmara product. Your first 10 orders of ₹99 or more pay you ₹99 each. After that, you earn 20% of every order."],
   ["Valid order", "Any paid order made through your link, for any product. Refunded, cancelled and fake orders, and orders you place yourself, don't count."],
   ["Tracking", "We give you a unique Palmara link and a page where you can see your sales."],
   ["Payment", "We pay every week by UPI for the previous week's valid orders. If an order is refunded later, we adjust it in your next payment."],
@@ -27,7 +27,7 @@ const EN = [
 ];
 const HI = [
   ["कौन जुड़ सकता है", "आपकी उम्र 18 साल या उससे ज़्यादा हो, और जिस पेज से आप पोस्ट करते हैं वह आपका हो या आप उसे संभालते हों।"],
-  ["कमीशन", "आपके लिंक से खरीदे गए Palmara के हर प्रोडक्ट पर आपको कमीशन मिलता है। पहले 10 मान्य ऑर्डर में, हर ऑर्डर के पहले ₹99 पूरे आपके हैं, और उससे ऊपर की रकम का 20% भी। उसके बाद हर ऑर्डर की पूरी रकम का 20%। हिसाब उस रकम पर होता है जो ग्राहक छूट के बाद चुकाता है।"],
+  ["कमीशन", "आप Palmara के हर प्रोडक्ट पर कमाते हैं। ₹99 या उससे ज़्यादा के आपके पहले 10 ऑर्डर पर हर ऑर्डर के ₹99 मिलते हैं। उसके बाद हर ऑर्डर का 20%।"],
   ["मान्य ऑर्डर", "आपके लिंक से आया कोई भी पेड ऑर्डर, प्रोडक्ट चाहे जो हो। रिफ़ंड, कैंसल या फ़र्ज़ी ऑर्डर, और आपके खुद के ऑर्डर नहीं गिने जाते।"],
   ["ट्रैकिंग", "हम आपको एक अलग Palmara लिंक और एक पेज देते हैं, जहाँ आप अपनी बिक्री देख सकते हैं।"],
   ["पेमेंट", "हम हर हफ़्ते पिछले हफ़्ते के मान्य ऑर्डर का पेमेंट UPI से करते हैं। बाद में किसी ऑर्डर का रिफ़ंड हुआ, तो उसे अगले पेमेंट में एडजस्ट करेंगे।"],
