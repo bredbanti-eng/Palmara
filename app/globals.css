@@ -2691,3 +2691,23 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .buy-field input, .buy-field select, .buy-field textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ln); background: rgba(0, 0, 0, 0.3); color: var(--cr); font: inherit; font-size: 16px; color-scheme: dark; }
 .buy-pay { width: 100%; border: 0; cursor: pointer; margin-top: 8px; }
 .buy-msg { color: #ffb4a8; font-size: 14px; }
+.buy-bump { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; margin: 14px 0 6px; padding: 14px; border-radius: 14px; border: 1.5px dashed var(--g2); background: rgba(246, 215, 122, 0.06); cursor: pointer; }
+.buy-bump.on { border-style: solid; border-color: var(--g); background: rgba(246, 215, 122, 0.12); }
+.buy-bump input { position: absolute; opacity: 0; pointer-events: none; }
+.buy-bump-box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--g); display: flex; align-items: center; justify-content: center; color: #16070a; font-weight: 800; background: transparent; }
+.buy-bump.on .buy-bump-box { background: var(--g); }
+.buy-bump-text { display: grid; gap: 2px; }
+.buy-bump-text b { font-size: 15px; }
+.buy-bump-text small { font-size: 12.5px; color: var(--mu); line-height: 1.4; }
+.buy-bump-price { text-align: right; font-weight: 700; color: var(--g); white-space: nowrap; }
+.buy-bump-price s { display: block; font-weight: 400; font-size: 12px; color: var(--mu); }
+.buy-also { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .buy-also { grid-template-columns: 1fr; } }
+.buy-also-card { display: grid; gap: 6px; padding: 16px; border-radius: 16px; border: 1px solid var(--ln); background: var(--cd); color: var(--cr); text-decoration: none; }
+.buy-also-card.hero { grid-column: 1 / -1; border-color: var(--g2); background: radial-gradient(circle at 15% 20%, rgba(246, 215, 122, 0.12), transparent 60%), var(--cd); }
+.buy-also-card b { font-family: "Rozha One", "Mukta", serif; font-weight: 400; font-size: 19px; color: var(--cr); }
+.buy-also-card small { font-size: 13px; color: var(--mu); line-height: 1.45; }
+.buy-also-card span { color: var(--g); font-weight: 700; }
+.buy-also-card s { color: var(--mu); font-weight: 400; font-size: 12px; }
+.sample-extra-link { color: inherit; text-decoration: none; display: block; }
+.sample-extra-link .upsell-price::after { content: " →"; }

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import { useLang } from "../../components/LangProvider";
-import { PRODUCTS, STANDALONE } from "@/lib/products";
+import Link from "next/link";
+import { PRODUCTS, STANDALONE, BUMPS } from "@/lib/products";
 import { PRODUCT_COPY } from "@/lib/productCopy";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
 
@@ -56,6 +57,13 @@ const T = {
     fill: "Please fill in all the details.",
     honest: "Vedic astrology is a tradition for reflection, not a guaranteed prediction.",
     bad: "This product isn't available.",
+    bump: "Add to your order",
+    save: "Save",
+    later: "later it's",
+    also: "You may also like",
+    palm: "Palm + Vedic Chart Reading",
+    palmLine: "Your palm and birth chart read together: 13 sections, Kundli, life periods, 5 years ahead.",
+    see: "See it",
   },
   hi: {
     nopalm: "हथेली की फ़ोटो की ज़रूरत नहीं। सिर्फ़ जन्म की जानकारी।",
@@ -78,6 +86,13 @@ const T = {
     fill: "कृपया सारी जानकारी भरें।",
     honest: "वैदिक ज्योतिष विचार की परंपरा है, पक्की भविष्यवाणी नहीं।",
     bad: "यह प्रोडक्ट उपलब्ध नहीं है।",
+    bump: "अपने ऑर्डर में जोड़ें",
+    save: "बचत",
+    later: "बाद में",
+    also: "आपको ये भी पसंद आ सकते हैं",
+    palm: "हथेली + वैदिक कुंडली रीडिंग",
+    palmLine: "आपकी हथेली और कुंडली एक साथ: 13 हिस्से, कुंडली, जीवन दशाएँ, अगले 5 साल।",
+    see: "देखें",
   },
 };
 
@@ -93,6 +108,7 @@ export default function BuyPage({ params }) {
   const [question, setQuestion] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [bumpOn, setBumpOn] = useState(false);
   const checkout = useRazorpayCheckout({ reportId: null, name: me.name });
 
   if (!STANDALONE.includes(item)) {
@@ -106,6 +122,9 @@ export default function BuyPage({ params }) {
     );
   }
   const copy = PRODUCT_COPY[item][lang];
+  const bump = BUMPS[item];
+  const total = PRODUCTS[item].price + (bumpOn && bump ? bump.price : 0);
+  const others = ["milan", "forecast_2027", "trio"].filter((x) => x !== item && !(bumpOn && bump?.item === x));
 
   async function submit(e) {
     e.preventDefault();
@@ -133,7 +152,7 @@ export default function BuyPage({ params }) {
         setBusy(false);
         return setMsg(data.error || t.fill);
       }
-      const result = await checkout.buy({ items: [item], context: "standalone", input, reportId: data.reportId });
+      const result = await checkout.buy({ items: bumpOn && bump ? [item, bump.item] : [item], context: "standalone", input, reportId: data.reportId });
       setBusy(false);
       if (result?.items) router.push(`/report/${data.reportId}`);
       else if (result?.error) setMsg(result.error);
@@ -208,12 +227,47 @@ export default function BuyPage({ params }) {
               </label>
             )}
 
+            {bump && (
+              <label className={`buy-bump ${bumpOn ? "on" : ""}`}>
+                <input type="checkbox" checked={bumpOn} onChange={(e) => setBumpOn(e.target.checked)} />
+                <span className="buy-bump-box">{bumpOn ? "✓" : ""}</span>
+                <span className="buy-bump-text">
+                  <b>
+                    {t.bump}: {PRODUCT_COPY[bump.item][lang].name}
+                  </b>
+                  <small>{PRODUCT_COPY[bump.item][lang].line}</small>
+                </span>
+                <span className="buy-bump-price">
+                  +₹{bump.price}
+                  <s>₹{PRODUCTS[bump.item].price}</s>
+                </span>
+              </label>
+            )}
+
             {msg && <p className="buy-msg">{msg}</p>}
             <button type="submit" className="lx-btn buy-pay" disabled={busy || checkout.loading}>
-              {busy || checkout.loading ? t.paying : `${t.pay} — ₹${PRODUCTS[item].price}`}
+              {busy || checkout.loading ? t.paying : `${t.pay} — ₹${total}`}
             </button>
             <p className="fr-small fr-center" style={{ marginTop: 12 }}>{t.honest}</p>
           </form>
+
+          <h3 className="fr-sub">{t.also}</h3>
+          <div className="buy-also">
+            <Link href="/get-reading" className="buy-also-card hero">
+              <b>{t.palm}</b>
+              <small>{t.palmLine}</small>
+              <span>
+                ₹99 <s>₹599</s> →
+              </span>
+            </Link>
+            {others.map((x) => (
+              <Link key={x} href={`/buy/${x}`} className="buy-also-card">
+                <b>{PRODUCT_COPY[x][lang].name}</b>
+                <small>{PRODUCT_COPY[x][lang].line}</small>
+                <span>₹{PRODUCTS[x].price} →</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </main>
       <SiteFooter />

@@ -7,7 +7,7 @@ import SiteFooter from "../components/SiteFooter";
 import CreatorMotion from "../components/CreatorMotion";
 import { useLang } from "../components/LangProvider";
 import { getLuckyCard } from "@/lib/lucky";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, STANDALONE } from "@/lib/products";
 import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 import { SAMPLE_FULL } from "@/lib/sampleFullReport";
 import FullReport from "../components/FullReport";
@@ -90,13 +90,15 @@ export default function SampleReport() {
             <p className="extras-sub">{t.extrasSub}</p>
             {EXTRAS.map((id) => (
               <div key={id} className="extra-item">
-                <div className="extra-head">
-                  <div>
-                    <div className="extra-name">{PRODUCT_COPY[id][lang].name}</div>
-                    <div className="extra-line">{PRODUCT_COPY[id][lang].line}</div>
+                <Link href={STANDALONE.includes(id) ? `/buy/${id}` : "/get-reading"} className="sample-extra-link">
+                  <div className="extra-head">
+                    <div>
+                      <div className="extra-name">{PRODUCT_COPY[id][lang].name}</div>
+                      <div className="extra-line">{PRODUCT_COPY[id][lang].line}</div>
+                    </div>
+                    <span className="upsell-price">₹{PRODUCTS[id].price}</span>
                   </div>
-                  <span className="upsell-price">₹{PRODUCTS[id].price}</span>
-                </div>
+                </Link>
                 {id === "lucky" && (
                   <div className="lucky-mini">
                     <strong className="sample-lucky">{t.luckyTitle}</strong>
