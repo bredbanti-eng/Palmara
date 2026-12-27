@@ -5,17 +5,12 @@ import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import CreatorMotion from "../components/CreatorMotion";
-import BirthChartSnapshotCard from "../components/BirthChartSnapshotCard";
-import PalmSnapshotCard from "../components/PalmSnapshotCard";
-import SectionCard from "../components/SectionCard";
-import PathAheadCard from "../components/PathAheadCard";
 import { useLang } from "../components/LangProvider";
-import { REPORT_SECTIONS } from "@/lib/reportSections";
-import { buildPalmSnapshot } from "@/lib/palmSnapshot";
 import { getLuckyCard } from "@/lib/lucky";
 import { PRODUCTS } from "@/lib/products";
 import { PRODUCT_COPY, UI } from "@/lib/productCopy";
-import { SAMPLE } from "@/lib/sampleReport";
+import { SAMPLE_FULL } from "@/lib/sampleFullReport";
+import FullReport from "../components/FullReport";
 
 const EXTRAS = ["love", "money", "career", "forecast_2027", "milan", "question", "lucky", "kundli_print", "mantra"];
 
@@ -23,8 +18,8 @@ const TEXT = {
   en: {
     title: "Sample report",
     note: "This is a sample.",
-    intro: "Ananya isn't a real customer. We wrote this to show you what a full Palmara reading looks like. Yours will be written from your own palm and birth details.",
-    birth: "Ananya · Born 14 August 1996, 7:20 AM, Jaipur",
+    intro: "Aarav isn't a real customer. We wrote this to show you exactly what a full Palmara reading looks like after you unlock it. Yours will be written from your own palm and birth details.",
+    birth: "Aarav · Born 14 August 1996, 6:40 AM, Pune",
     pdf: "Download the sample PDF",
     pdfBusy: "Preparing your PDF…",
     pdfError: "The PDF didn't download. Please try again.",
@@ -32,15 +27,15 @@ const TEXT = {
     closingNote: "In your own report, this last part comes in the PDF.",
     extras: "Optional extras",
     extrasSub: "Sold separately. Add only what you want.",
-    luckyTitle: "Ananya's Lucky Card",
+    luckyTitle: "Aarav's Lucky Card",
     honest: "Palm reading and astrology are traditions for reflection, not scientifically proven predictions.",
     cta: "Get My Reading",
   },
   hi: {
     title: "सैंपल रिपोर्ट",
     note: "यह एक सैंपल है।",
-    intro: "अनन्या कोई असली ग्राहक नहीं हैं। हमने इसे यह दिखाने के लिए लिखा है कि Palmara की पूरी रीडिंग कैसी होती है। आपकी रीडिंग आपकी अपनी हथेली और जन्म विवरण से लिखी जाएगी।",
-    birth: "अनन्या · जन्म 14 अगस्त 1996, सुबह 7:20, जयपुर",
+    intro: "आरव कोई असली ग्राहक नहीं हैं। हमने इसे यह दिखाने के लिए लिखा है कि अनलॉक करने के बाद Palmara की पूरी रीडिंग ठीक कैसी दिखती है। आपकी रीडिंग आपकी अपनी हथेली और जन्म विवरण से लिखी जाएगी।",
+    birth: "आरव · जन्म 14 अगस्त 1996, सुबह 6:40, पुणे",
     pdf: "सैंपल PDF डाउनलोड करें",
     pdfBusy: "आपकी PDF तैयार हो रही है…",
     pdfError: "PDF डाउनलोड नहीं हुई। कृपया फिर कोशिश करें।",
@@ -48,7 +43,7 @@ const TEXT = {
     closingNote: "आपकी अपनी रिपोर्ट में यह आखिरी हिस्सा PDF में आता है।",
     extras: "अतिरिक्त चीज़ें, अगर आप चाहें",
     extrasSub: "ये अलग से मिलती हैं। सिर्फ़ वही जोड़ें जो आपको चाहिए।",
-    luckyTitle: "अनन्या का लकी कार्ड",
+    luckyTitle: "आरव का लकी कार्ड",
     honest: "हस्तरेखा और ज्योतिष आत्म-चिंतन की परंपराएँ हैं, वैज्ञानिक रूप से सिद्ध भविष्यवाणी नहीं।",
     cta: "मेरी रीडिंग पाएँ",
   },
@@ -59,9 +54,7 @@ export default function SampleReport() {
   const lang = site === "hi" ? "hi" : "en";
   const t = TEXT[lang];
   const u = UI[lang];
-  const sections = SAMPLE.sections[lang];
-  const palm = buildPalmSnapshot(SAMPLE.handShape, SAMPLE.seed, lang);
-  const lucky = getLuckyCard(SAMPLE.chart);
+  const lucky = getLuckyCard(SAMPLE_FULL.report.chart);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -69,16 +62,8 @@ export default function SampleReport() {
     setBusy(true);
     setFailed(false);
     try {
-      const { generateReportPdf } = await import("@/lib/generateReportPdf");
-      await generateReportPdf({
-        brand: "Palmara",
-        tagline: "Vedic Palm Readings",
-        name: lang === "hi" ? "अनन्या (सैंपल)" : "Ananya (Sample)",
-        sections,
-        snapshot: palm,
-        chart: SAMPLE.chart,
-        lang,
-      });
+      const { generateFullReportPdf } = await import("@/lib/fullReportPdf");
+      await generateFullReportPdf({ report: SAMPLE_FULL.report, full: SAMPLE_FULL.full[lang], lang });
     } catch (err) {
       console.error("Sample PDF failed:", err);
       setFailed(true);
@@ -97,33 +82,7 @@ export default function SampleReport() {
         <button type="button" className="btn btn-secondary" onClick={download} disabled={busy}>{busy ? t.pdfBusy : t.pdf}</button>
         {failed && <p role="alert">{t.pdfError}</p>}
 
-        <div className="section-list">
-          <BirthChartSnapshotCard
-            chart={SAMPLE.chart}
-            lang={lang}
-            title={tr("birth_chart_title")}
-            approxNote={tr("birth_chart_approx_note")}
-            ascendantLabel={tr("birth_chart_ascendant_label")}
-            moonLabel={tr("birth_chart_moon_label")}
-            nakshatraLabel={tr("birth_chart_nakshatra_label")}
-            sunLabel={tr("birth_chart_sun_label")}
-          />
-          <PalmSnapshotCard
-            title={tr("palm_snapshot_title")}
-            items={[
-              { label: `${tr("palm_snapshot_hand_label")} — ${palm.handShape.label}`, text: palm.handShape.text },
-              { label: tr("palm_snapshot_heart_label"), text: palm.heartLine.text },
-              { label: tr("palm_snapshot_fate_label"), text: palm.fateLine.text },
-            ]}
-          />
-          {REPORT_SECTIONS.map((s) => {
-            const d = sections[s.id];
-            return s.kind === "timeline"
-              ? <PathAheadCard key={s.id} title={s.title[lang]} hook={d.hook} years={d.years.map((y) => ({ ...y, insight: `${y.year}: ${y.insight}` }))} />
-              : <SectionCard key={s.id} title={s.title[lang]} hook={d.hook} preview={d.preview} deepDive={d.deepDive} />;
-          })}
-          <SectionCard title={t.closing} preview={sections.closingSynthesis} deepDive={t.closingNote} />
-        </div>
+        <FullReport report={SAMPLE_FULL.report} full={SAMPLE_FULL.full[lang]} lang={lang} onDownloadPdf={download} downloading={busy} />
 
         <div className="extras">
           <section className="extras-block">

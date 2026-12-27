@@ -334,12 +334,23 @@ function DashaBar({ items, now, height = 46, colorOf, labelOf, hereLabel = "" })
         {now && <div className="fr-now" data-label={hereLabel} style={{ left: pos(now) }} />}
       </div>
       <div className="fr-dyears">
-        {items.map((p, i) => (
-          <span key={i} style={{ left: pos(p.start) }}>
-            {p.start.getFullYear()}
-          </span>
-        ))}
-        <span style={{ left: "100%" }}>{new Date(end).getFullYear()}</span>
+        {(() => {
+          // skip year labels that would collide (short periods sit close together)
+          let last = -100;
+          const marks = [...items.map((p) => p.start), new Date(end)];
+          return marks.map((d, i) => {
+            const pct = ((d.getTime() - start) / span) * 100;
+            const isLast = i === marks.length - 1;
+            if (!isLast && pct - last < 11) return null;
+            if (isLast && pct - last < 11) return null;
+            last = pct;
+            return (
+              <span key={i} style={{ left: `${Math.min(100, pct)}%` }} className={isLast ? "end" : i === 0 ? "start" : ""}>
+                {d.getFullYear()}
+              </span>
+            );
+          });
+        })()}
       </div>
     </>
   );

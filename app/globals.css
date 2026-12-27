@@ -2635,8 +2635,8 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .fr-now::after { content: attr(data-label); position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--cr); white-space: nowrap; }
 .fr-dyears { position: relative; height: 18px; font-size: 11px; color: var(--mu); margin-top: 6px; }
 .fr-dyears span { position: absolute; transform: translateX(-50%); }
-.fr-dyears span:first-child { transform: none; }
-.fr-dyears span:last-child { transform: translateX(-100%); }
+.fr-dyears span.start { transform: none; }
+.fr-dyears span.end { transform: translateX(-100%); }
 .fr-nowcard { display: flex; gap: 18px; align-items: flex-start; }
 @media (max-width: 640px) { .fr-nowcard { flex-direction: column; gap: 8px; } }
 .fr-big { font-family: "Rozha One", "Mukta", serif; font-size: 28px; color: var(--g); line-height: 1.1; white-space: nowrap; }
@@ -2680,3 +2680,5 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .fr-gbar div { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
 .fr-gbar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--g2), var(--g)); }
 .fr-gbar b { font-size: 13px; }
+
+.fr:lang(hi) .fr-eyebrow, .fr:lang(hi) .fr-kicker, .fr:lang(hi) .fr-badge small, .fr:lang(hi) .fr-tip strong, .fr:lang(hi) .fr-facts small, .fr:lang(hi) .fr-tag { letter-spacing: 0; text-transform: none; }
