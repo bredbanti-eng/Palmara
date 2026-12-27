@@ -5,7 +5,7 @@ export async function GET(request, { params }) {
   try {
     let { data: report, error } = await getSupabase()
       .from("reports")
-      .select("name, dob, birth_time, birth_place, hand_shape, seed, language, sections_en, sections_hi, chart, full_text, teaser_text, paid")
+      .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, language, sections_en, sections_hi, chart, full_text, teaser_text, paid")
       .eq("id", params.id)
       .single();
 
@@ -16,7 +16,7 @@ export async function GET(request, { params }) {
       console.error("`chart` column missing on `reports` — retrying select without it. Run: alter table reports add column if not exists chart jsonb;");
       ({ data: report, error } = await getSupabase()
         .from("reports")
-        .select("name, dob, birth_time, birth_place, hand_shape, seed, language, sections_en, sections_hi, full_text, teaser_text, paid")
+        .select("name, dob, birth_time, birth_time_unknown, birth_place, hand_shape, seed, language, sections_en, sections_hi, full_text, teaser_text, paid")
         .eq("id", params.id)
         .single());
     }

@@ -12,6 +12,9 @@ import BirthChartSnapshotCard from "../../components/BirthChartSnapshotCard";
 import { REPORT_SECTIONS } from "@/lib/reportSections";
 import { generateReportPdf } from "@/lib/generateReportPdf";
 import { buildPalmSnapshot } from "@/lib/palmSnapshot";
+import FullReport from "@/app/components/FullReport";
+import WritingReport from "@/app/components/WritingReport";
+import { useFullReport } from "@/lib/useFullReport";
 
 export default function ReportPage({ params }) {
   const { lang, tr } = useLang();
@@ -32,6 +35,15 @@ export default function ReportPage({ params }) {
   }, [params.id]);
 
   const [downloading, setDownloading] = useState(false);
+  const canFull = status === "ready" && !!report?.paid && !!report?.sections_en;
+  const fullReport = useFullReport(params.id, lang, canFull);
+
+  async function downloadFull() {
+    setDownloading(true);
+    const { generateFullReportPdf } = await import("@/lib/fullReportPdf");
+    await generateFullReportPdf({ report, full: fullReport.full, lang });
+    setDownloading(false);
+  }
 
   async function handleDownload() {
     setDownloading(true);
@@ -78,7 +90,7 @@ export default function ReportPage({ params }) {
   }
 
   return (
-    <>
+    <div className="theme-dark" style={{ minHeight: "100vh" }}>
       <SiteHeader />
       <main className="wrap wrap-narrow" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-12)" }}>
         {status === "loading" && (
@@ -93,7 +105,15 @@ export default function ReportPage({ params }) {
             <p className="error-text" style={{ margin: 0 }}>Report not found.</p>
           </div>
         )}
-        {status === "ready" && (
+        {canFull && fullReport.full && (
+          <div>
+            <FullReport report={report} full={fullReport.full} lang={lang} onDownloadPdf={downloadFull} downloading={downloading} />
+            <ExtrasPanel reportId={params.id} lang={lang} />
+          </div>
+        )}
+        {canFull && !fullReport.full && !fullReport.error && <WritingReport lang={lang} />}
+        {canFull && fullReport.error && !fullReport.full && <WritingReport lang={lang} error onRetry={fullReport.retry} />}
+        {status === "ready" && !(canFull && (fullReport.full || !fullReport.error)) && (
           <div className="fade-up">
             <h1>{report.name}</h1>
             {(() => {
@@ -190,6 +210,6 @@ export default function ReportPage({ params }) {
           </div>
         )}
       </main>
-    </>
+    </div>
   );
 }

@@ -13,6 +13,9 @@ import BirthChartSnapshotCard from "./BirthChartSnapshotCard";
 import StickyUnlockBar from "./StickyUnlockBar";
 import UnlockLanguageModal from "./UnlockLanguageModal";
 import ExtrasPanel from "./ExtrasPanel";
+import FullReport from "./FullReport";
+import WritingReport from "./WritingReport";
+import { useFullReport } from "@/lib/useFullReport";
 import { UI } from "@/lib/productCopy";
 import { IconUpload, IconAlert, IconCheck } from "./icons";
 import { classifyHandShape, seedFromLandmarks } from "@/lib/handClassifier";
@@ -42,6 +45,8 @@ export default function PalmUploader() {
   const [addonPurchased, setAddonPurchased] = useState(false);
   const [emailModalStatus, setEmailModalStatus] = useState(null); // null | sending | sent | failed
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [palmPhoto, setPalmPhoto] = useState(null); // stays in the browser, never uploaded
+  const [details, setDetails] = useState(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [generatingMsgIndex, setGeneratingMsgIndex] = useState(0);
   const [showLangModal, setShowLangModal] = useState(false);
@@ -76,6 +81,29 @@ export default function PalmUploader() {
     name,
     onPaid: (items) => handlePaymentSuccess(items),
   });
+
+  const fullReport = useFullReport(reportId, lang, paid);
+  const reportForView = {
+    name,
+    dob: details?.dob,
+    birth_time: details?.birthTime,
+    birth_time_unknown: details?.birthTimeUnknown,
+    birth_place: details?.birthPlace,
+    hand_shape: handShape,
+    seed,
+    chart,
+  };
+  const emailedRef = useRef(false);
+
+  // Email the PDF once the detailed report is written (or, if writing
+  // fails, the classic report so the customer still gets something).
+  useEffect(() => {
+    if (!paid || emailedRef.current) return;
+    if (fullReport.full || fullReport.error) {
+      emailedRef.current = true;
+      sendReportEmail(fullReport.full);
+    }
+  }, [paid, fullReport.full, fullReport.error]);
 
   // Cycle the "writing your reading" message so a 5-20s wait doesn't look
   // stuck on one static line the whole time.
@@ -172,6 +200,14 @@ export default function PalmUploader() {
       }
 
       const landmarks = result.landmarks[0];
+      try {
+        const scale = Math.min(1, 900 / Math.max(canvas.width, canvas.height));
+        const small = document.createElement("canvas");
+        small.width = Math.round(canvas.width * scale);
+        small.height = Math.round(canvas.height * scale);
+        small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
+        setPalmPhoto({ src: small.toDataURL("image/jpeg", 0.82), landmarks: landmarks.map((p) => ({ x: p.x, y: p.y })), w: small.width, h: small.height });
+      } catch {}
       setHandShape(classifyHandShape(landmarks));
       setSeed(seedFromLandmarks(landmarks));
       await waitForMinimumScanTime();
@@ -188,6 +224,7 @@ export default function PalmUploader() {
 
   async function handleDetailsSubmit(details) {
     setStatus("generating");
+    setDetails(details);
     setName(details.name);
     setEmail(details.email);
     try {
@@ -232,6 +269,12 @@ export default function PalmUploader() {
   // sections match the currently displayed report.
   async function handleDownloadPdf() {
     setIsDownloading(true);
+    if (fullReport.full) {
+      const { generateFullReportPdf } = await import("@/lib/fullReportPdf");
+      await generateFullReportPdf({ report: reportForView, full: fullReport.full, lang, palmPhoto });
+      setIsDownloading(false);
+      return;
+    }
     await generateReportPdf({
       brand: "Palmara",
       tagline: "Vedic Palm Readings",
@@ -248,20 +291,33 @@ export default function PalmUploader() {
     if (Array.isArray(items) && items.includes("mantra")) addonMantraRef.current = true;
     setPaid(true);
     setAddonPurchased(addonMantraRef.current);
-    setEmailModalStatus("sending");
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
+  async function sendReportEmail(full) {
+    setEmailModalStatus("sending");
     const emailLang = reportLangRef.current;
-    const emailSections = emailLang === "hi" ? sectionsHi : sectionsEn;
-    const emailSnapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, emailLang) : null;
-    const pdfBase64 = await generateReportPdfBase64({
-      brand: "Palmara",
-      tagline: "Vedic Palm Readings",
-      name,
-      sections: emailSections,
-      snapshot: emailSnapshot,
-      chart,
-      lang: emailLang,
-    });
+    let pdfBase64 = "";
+    try {
+      if (full) {
+        const { generateFullReportPdfBase64 } = await import("@/lib/fullReportPdf");
+        pdfBase64 = await generateFullReportPdfBase64({ report: reportForView, full, lang: emailLang, palmPhoto });
+      } else {
+        const emailSections = emailLang === "hi" ? sectionsHi : sectionsEn;
+        const emailSnapshot = handShape && seed != null ? buildPalmSnapshot(handShape, seed, emailLang) : null;
+        pdfBase64 = await generateReportPdfBase64({
+          brand: "Palmara",
+          tagline: "Vedic Palm Readings",
+          name,
+          sections: emailSections,
+          snapshot: emailSnapshot,
+          chart,
+          lang: emailLang,
+        });
+      }
+    } catch (err) {
+      console.error("PDF build failed:", err);
+    }
 
     try {
       const res = await fetch("/api/send-report-email", {
@@ -270,7 +326,7 @@ export default function PalmUploader() {
         body: JSON.stringify({
           to: email,
           name,
-          lang: reportLangRef.current,
+          lang: emailLang,
           reportId,
           pdfBase64,
           addonMantra: addonMantraRef.current,
@@ -382,7 +438,7 @@ export default function PalmUploader() {
 
       {status === "result" && currentSections && (
         <div className="fade-up">
-          <h3>{tr("teaser_heading")}</h3>
+          {!(paid && fullReport.full) && <h3>{tr("teaser_heading")}</h3>}
 
           {paid && (
             <div className="unlocked-banner">
@@ -402,7 +458,20 @@ export default function PalmUploader() {
             </div>
           )}
 
-          {chart && (
+          {paid && fullReport.full && (
+            <FullReport
+              report={reportForView}
+              full={fullReport.full}
+              lang={lang}
+              palmPhoto={palmPhoto}
+              onDownloadPdf={handleDownloadPdf}
+              downloading={isDownloading}
+            />
+          )}
+          {paid && !fullReport.full && (fullReport.loading || !fullReport.error) && <WritingReport lang={lang} />}
+          {paid && fullReport.error && !fullReport.full && <WritingReport lang={lang} error onRetry={fullReport.retry} />}
+
+          {!(paid && (fullReport.full || fullReport.loading || !fullReport.error)) && chart && (
             <BirthChartSnapshotCard
               chart={chart}
               lang={lang}
@@ -415,7 +484,7 @@ export default function PalmUploader() {
             />
           )}
 
-          {snapshot && (
+          {!(paid && (fullReport.full || fullReport.loading || !fullReport.error)) && snapshot && (
             <PalmSnapshotCard
               title={tr("palm_snapshot_title")}
               items={[
@@ -426,6 +495,7 @@ export default function PalmUploader() {
             />
           )}
 
+          {!(paid && (fullReport.full || fullReport.loading || !fullReport.error)) && (
           <div className="section-list">
             {REPORT_SECTIONS.map((s) => {
               const data = currentSections[s.id];
@@ -457,6 +527,7 @@ export default function PalmUploader() {
               );
             })}
           </div>
+          )}
 
           {!paid && (
             <div className="unlock-panel unlock-panel--sections fade-up stagger-1">
@@ -490,11 +561,13 @@ export default function PalmUploader() {
 
           {paid && (
             <>
-              <div className="result-actions">
-                <button className="btn btn-secondary" onClick={handleDownloadPdf} disabled={isDownloading}>
-                  {isDownloading ? tr("preparing_pdf") : tr("download_pdf_again")}
-                </button>
-              </div>
+              {!fullReport.full && (
+                <div className="result-actions">
+                  <button className="btn btn-secondary" onClick={handleDownloadPdf} disabled={isDownloading}>
+                    {isDownloading ? tr("preparing_pdf") : tr("download_pdf_again")}
+                  </button>
+                </div>
+              )}
               <ExtrasPanel reportId={reportId} lang={lang} />
               <div className="card upsell-card fade-up stagger-2">
                 <UpsellCTA reportId={reportId} />

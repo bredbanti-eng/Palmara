@@ -74,13 +74,20 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   async function downloadPdf(item) {
     const content = texts[item]?.content;
     if (!content) return;
-    const { generateExtraPdf } = await import("@/lib/generateReportPdf");
-    await generateExtraPdf({ name: person.name, extra: content, lang, fileName: `Palmara-${item}` });
+    const { generateThemedExtraPdf } = await import("@/lib/fullReportPdf");
+    await generateThemedExtraPdf({
+      name: person.name,
+      extra: content,
+      facts: texts[item]?.facts,
+      lang,
+      fileName: `Palmara-${item}`,
+      heading: PRODUCT_COPY[item][lang].name,
+    });
   }
 
   async function downloadKundli() {
-    const { generateKundliPdf } = await import("@/lib/generateReportPdf");
-    await generateKundliPdf({ name: person.name, chart: person.chart, lang, birth: { dob: person.dob, time: person.time, place: person.place } });
+    const { generateThemedKundliPdf } = await import("@/lib/fullReportPdf");
+    await generateThemedKundliPdf({ name: person.name, chart: person.chart, lang, birth: { dob: person.dob, time: person.time, place: person.place } });
   }
 
   async function downloadLucky() {
@@ -321,69 +328,90 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
 
 function ExtraContent({ item, c, facts, u, lang }) {
   const dosha = (m) => (m ? `${m.present ? u.mangal_yes : u.mangal_no} (${u.mars_in} ${m.house})` : u.mangal_unknown);
+  const tipLabel = lang === "hi" ? "इस हफ़्ते करें" : "Try this week";
+  const bestLabel = lang === "hi" ? "किसके लिए सबसे अच्छा" : "Best for";
   return (
-    <div className="extra-content">
-      <h4>{c.title}</h4>
-      {c.intro && <Paras text={c.intro} className="extra-intro" />}
+    <div className="fr fr-extra">
+      <h2 className="fr-extra-title">{c.title}</h2>
+      {c.intro && <div className="fr-quote fr-extra-intro"><Paras text={c.intro} /></div>}
       {item === "milan" && facts?.guna && (
-        <div className="guna">
+        <div className="fr-card">
           <div className="guna-top">
-            <span className="guna-score">{facts.guna.total}<small>/36</small></span>
+            <span className="guna-score">
+              {facts.guna.total}
+              <small>/36</small>
+            </span>
             <span>
               <b>{u.guna_title}</b>
               <br />
               {u[`guna_${facts.guna.band}`]}
             </span>
           </div>
-          <table className="guna-table">
-            <tbody>
-              {Object.entries(facts.guna.scores).map(([k, v]) => (
-                <tr key={k}>
-                  <td>{KOOTA_LABELS[k][lang]}</td>
-                  <td>{v}/{facts.guna.max[k]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {Object.entries(facts.guna.scores).map(([k, v]) => (
+            <div key={k} className="fr-gbar">
+              <span>{KOOTA_LABELS[k][lang]}</span>
+              <div>
+                <i style={{ width: `${(v / facts.guna.max[k]) * 100}%` }} />
+              </div>
+              <b>
+                {v}/{facts.guna.max[k]}
+              </b>
+            </div>
+          ))}
           {(facts.guna.nadiDosha || facts.guna.bhakootDosha) && (
-            <p className="extra-note">{[facts.guna.nadiDosha && u.nadi_dosha, facts.guna.bhakootDosha && u.bhakoot_dosha].filter(Boolean).join(" · ")}</p>
+            <p className="fr-small">{[facts.guna.nadiDosha && u.nadi_dosha, facts.guna.bhakootDosha && u.bhakoot_dosha].filter(Boolean).join(" · ")}</p>
           )}
-          <p className="extra-note">{u.guna_note}</p>
+          <p className="fr-small">{u.guna_note}</p>
         </div>
       )}
       {item === "milan" && facts && (
-        <div className="milan-facts">
-          <div><b>{u.you}</b>: {facts.youMoon || "—"} · {dosha(facts.youMangal)}</div>
-          <div><b>{lang === "hi" ? "साथी" : "Partner"}</b>: {facts.partnerMoon || "—"} · {dosha(facts.partnerMangal)}</div>
-          <p className="extra-note">{u.milan_note}</p>
+        <div className="fr-card">
+          <p className="fr-small" style={{ fontSize: "15px !important" }}>
+            <b>{u.you}</b>: {facts.youMoon || "—"} · {dosha(facts.youMangal)}
+          </p>
+          <p className="fr-small">
+            <b>{lang === "hi" ? "साथी" : "Partner"}</b>: {facts.partnerMoon || "—"} · {dosha(facts.partnerMangal)}
+          </p>
+          <p className="fr-small">{u.milan_note}</p>
         </div>
       )}
       {(c.sections || []).map((s, i) => (
-        <div key={i} className="extra-sec">
-          <h5>{s.heading}</h5>
+        <section key={i} className="fr-extra-sec">
+          <div className="fr-eyebrow">{String(i + 1).padStart(2, "0")}</div>
+          <h3 className="fr-extra-h">{s.heading}</h3>
           <Paras text={s.body} />
           {s.tip && (
-            <p className="extra-tip">
-              <b>{lang === "hi" ? "इस हफ़्ते करें: " : "Try this week: "}</b>
-              {s.tip}
-            </p>
+            <div className="fr-tip">
+              <strong>{tipLabel}</strong>
+              <p>{s.tip}</p>
+            </div>
           )}
-        </div>
+        </section>
       ))}
-      {(c.months || []).map((m, i) => (
-        <div key={i} className="extra-sec">
-          <h5>{m.month}: {m.theme}</h5>
-          <Paras text={m.focus} />
-          {m.bestFor && (
-            <p className="extra-tip">
-              <b>{lang === "hi" ? "किसके लिए सबसे अच्छा: " : "Best for: "}</b>
-              {m.bestFor}
-            </p>
-          )}
-          <p className="extra-care">{m.care}</p>
+      {c.months?.length > 0 && (
+        <div className="fr-timeline">
+          {c.months.map((m, i) => (
+            <div key={i} className="fr-year">
+              <h3>{m.month}</h3>
+              <div className="fr-theme">{m.theme}</div>
+              <Paras text={m.focus} />
+              {m.bestFor && (
+                <div className="fr-tip">
+                  <strong>{bestLabel}</strong>
+                  <p>{m.bestFor}</p>
+                </div>
+              )}
+              <p className="fr-small">{m.care}</p>
+            </div>
+          ))}
         </div>
-      ))}
-      {c.closing && <Paras text={c.closing} className="extra-intro" />}
+      )}
+      {c.closing && (
+        <div className="fr-closing">
+          <Paras text={c.closing} />
+          <div className="fr-sign">— Palmara</div>
+        </div>
+      )}
     </div>
   );
 }
