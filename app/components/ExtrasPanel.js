@@ -324,7 +324,7 @@ function ExtraContent({ item, c, facts, u, lang }) {
   return (
     <div className="extra-content">
       <h4>{c.title}</h4>
-      {c.intro && <p className="extra-intro">{c.intro}</p>}
+      {c.intro && <Paras text={c.intro} className="extra-intro" />}
       {item === "milan" && facts?.guna && (
         <div className="guna">
           <div className="guna-top">
@@ -361,17 +361,40 @@ function ExtraContent({ item, c, facts, u, lang }) {
       {(c.sections || []).map((s, i) => (
         <div key={i} className="extra-sec">
           <h5>{s.heading}</h5>
-          <p>{s.body}</p>
+          <Paras text={s.body} />
+          {s.tip && (
+            <p className="extra-tip">
+              <b>{lang === "hi" ? "इस हफ़्ते करें: " : "Try this week: "}</b>
+              {s.tip}
+            </p>
+          )}
         </div>
       ))}
       {(c.months || []).map((m, i) => (
         <div key={i} className="extra-sec">
           <h5>{m.month}: {m.theme}</h5>
-          <p>{m.focus}</p>
+          <Paras text={m.focus} />
+          {m.bestFor && (
+            <p className="extra-tip">
+              <b>{lang === "hi" ? "किसके लिए सबसे अच्छा: " : "Best for: "}</b>
+              {m.bestFor}
+            </p>
+          )}
           <p className="extra-care">{m.care}</p>
         </div>
       ))}
-      {c.closing && <p className="extra-intro">{c.closing}</p>}
+      {c.closing && <Paras text={c.closing} className="extra-intro" />}
     </div>
   );
+}
+
+function Paras({ text, className }) {
+  return String(text || "")
+    .split(/\n\s*\n/)
+    .filter((t) => t.trim())
+    .map((t, i) => (
+      <p key={i} className={className}>
+        {t.trim()}
+      </p>
+    ));
 }

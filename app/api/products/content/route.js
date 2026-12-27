@@ -7,7 +7,7 @@ import { chartSummary, mangalDosha } from "@/lib/chartSummary";
 import { gunaMilan, KOOTA_LABELS } from "@/lib/gunaMilan";
 import { getRashiName } from "@/lib/vedicKnowledge";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const DEEP_SCHEMA = {
   type: "OBJECT",
@@ -16,7 +16,11 @@ const DEEP_SCHEMA = {
     intro: { type: "STRING" },
     sections: {
       type: "ARRAY",
-      items: { type: "OBJECT", properties: { heading: { type: "STRING" }, body: { type: "STRING" } }, required: ["heading", "body"] },
+      items: {
+        type: "OBJECT",
+        properties: { heading: { type: "STRING" }, body: { type: "STRING" }, tip: { type: "STRING" } },
+        required: ["heading", "body", "tip"],
+      },
     },
     closing: { type: "STRING" },
   },
@@ -32,8 +36,14 @@ const FORECAST_SCHEMA = {
       type: "ARRAY",
       items: {
         type: "OBJECT",
-        properties: { month: { type: "STRING" }, theme: { type: "STRING" }, focus: { type: "STRING" }, care: { type: "STRING" } },
-        required: ["month", "theme", "focus", "care"],
+        properties: {
+          month: { type: "STRING" },
+          theme: { type: "STRING" },
+          focus: { type: "STRING" },
+          bestFor: { type: "STRING" },
+          care: { type: "STRING" },
+        },
+        required: ["month", "theme", "focus", "bestFor", "care"],
       },
     },
     closing: { type: "STRING" },
@@ -42,12 +52,14 @@ const FORECAST_SCHEMA = {
 };
 
 const RULES = `
-Rules you must follow:
-- This is traditional Vedic astrology and palmistry, offered for reflection. Never promise or guarantee outcomes, dates, money amounts, marriage, or health results.
-- No fear tactics. Never say anything is cursed, doomed or dangerous. Never recommend paid pujas, remedies or gemstones to buy.
-- Only use the chart facts given. Never invent planetary placements, yogas or dashas.
-- Warm, personal, specific to this person. Address them as "you". Plain everyday language.
-- For Hindi, write natural spoken Hindi in Devanagari, not heavy Sanskritised words.`;
+How to write (this is a paid reading, so it must feel personal, generous and worth every rupee):
+- Talk like a wise, warm elder sitting across from them over chai: conversational, natural, like you're speaking to them, not writing a report. Use "you" constantly. Short and long sentences mixed. Light everyday examples from Indian life (family, work, festivals, phone calls with parents, office, friends) so they think "yes, that's exactly me".
+- Be specific to THIS person: keep naming their actual placements from the chart facts (e.g. "your Moon in Sagittarius", "Venus sitting in your 7th house") and their hand type, and explain in plain words what each one means for them. Never generic horoscope filler.
+- Every section must give them something to DO: a practical, kind, doable tip.
+- Honest and hopeful: traditional Vedic astrology and palmistry for reflection. Never promise or guarantee outcomes, dates, money amounts, marriage, or health results. No fear, never "cursed", "doomed" or "dangerous". Never push paid pujas, remedies or gemstones to buy.
+- Only use the chart facts given. Never invent placements, yogas or dashas.
+- Hindi: natural spoken Hindi in Devanagari, the way people actually talk (हम-आप वाली बोलचाल), not heavy Sanskrit or textbook Hindi. English: simple, warm Indian English.
+- Plain text only inside fields: no markdown, no asterisks, no emojis.`;
 
 function personBlock(report) {
   return `Person: ${report.name}. Born ${report.dob}${report.birth_time_unknown ? " (birth time unknown)" : report.birth_time ? ` at ${report.birth_time}` : ""} in ${report.birth_place}.
@@ -56,22 +68,23 @@ ${chartSummary(report.chart)}`;
 }
 
 const FOCUS = {
-  love: "love, relationships and marriage: how they love, what they need from a partner, the kind of partner who suits them, patterns to watch, and how marriage and partnership themes show up (Venus, 7th house, Moon). 5 sections.",
-  money: "money and wealth: their natural relationship with money, earning style, saving vs spending tendencies, wealth-building strengths, and practical habits that suit their nature (2nd and 11th houses, Jupiter, Venus). 5 sections.",
-  career: "career and purpose: work styles and fields that suit them, leadership vs specialist strengths, how they handle growth and change, and what meaningful work looks like for them (10th house, Sun, Saturn, Mercury). 5 sections.",
+  love: "love, relationships and marriage. Exactly 7 sections in this order: how you love (your emotional nature, Moon); what your heart really needs from a partner; the kind of person who truly suits you (Venus, 7th house: their nature, not looks); your patterns in relationships, the good ones and the ones that trip you up; marriage and long-term partnership in your chart; family, in-laws and balancing love with duty; how to make love last, with 3 small daily habits.",
+  money: "money and wealth. Exactly 7 sections in this order: your natural relationship with money (where it comes from emotionally); how you earn best (2nd and 11th houses, Jupiter); saver or spender, and why; your wealth-building strengths; money traps to watch for, gently; family money, lending and helping others; a simple money routine that suits your nature, with 3 concrete habits.",
+  career: "career and purpose. Exactly 7 sections in this order: your work nature (Sun, 10th house); fields and roles that fit you, with 5-6 concrete examples; leader, builder or specialist: your natural style; job vs business vs freelancing for you; how you handle pressure, bosses and change (Saturn, Mercury); growth: when and how you tend to rise; finding meaning in your work, with 3 steps to take this year.",
 };
 
 async function buildPrompt(item, report, input, lang) {
   const L = lang === "hi" ? "Hindi" : "English";
   const base = `${personBlock(report)}\n${RULES}\nWrite in ${L}.`;
   if (FOCUS[item]) {
-    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nWrite a detailed personal deep-dive on ${FOCUS[item]} Each section 90-140 words with a clear heading. Intro 2-3 sentences. Closing 2-3 encouraging sentences.` };
+    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nWrite a detailed personal deep-dive on ${FOCUS[item]}
+Title: personal, with their first name. Intro: 4-5 warm sentences that make them feel seen and set up what's coming. Each section: a friendly heading, a body of 180-240 words in 2-3 paragraphs (separate paragraphs with a blank line), and a "tip" of 1-2 sentences they can act on this week. Closing: 4-5 heartfelt, encouraging sentences, like a blessing from an elder.` };
   }
   if (item === "forecast_2027") {
-    return { schema: FORECAST_SCHEMA, prompt: `${base}\n\nWrite a month-by-month guide for January to December 2027 (all 12 months, month names in ${L}). For each month: a short theme (3-6 words), focus (2-3 sentences on what to lean into across work, relationships and self), and care (1-2 sentences on what to be mindful of, gently). Base it on their Moon sign, Ascendant and planets as general traditional guidance, not exact transit predictions. Intro 2-3 sentences. Closing 2-3 sentences.` };
+    return { schema: FORECAST_SCHEMA, prompt: `${base}\n\nWrite a month-by-month guide for January to December 2027 (all 12 months, month names in ${L}). For each month: theme (3-6 words), focus (5-7 conversational sentences covering work/money, love/family and their own mind/health energy for that month, and tie it to the season or festivals of that month where natural, e.g. Holi in March, Diwali in Oct/Nov), bestFor (one line: what this month is best used for), and care (2-3 gentle sentences on what to be mindful of). Base it on their Moon sign, Ascendant and planets as general traditional guidance, not exact transit predictions; never claim exact dates of events. Title with their first name. Intro: 5-6 sentences describing the overall feel of 2027 for them. Closing: 4-5 encouraging sentences.` };
   }
   if (item === "question") {
-    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nThey asked this question: "${input?.question}"\nAnswer it thoughtfully in 3-4 sections (90-140 words each) using their chart and hand type. Title should restate the question briefly. If the question asks for a guaranteed prediction, medical, legal or financial advice, gently say astrology can't promise that and offer reflective guidance instead.` };
+    return { schema: DEEP_SCHEMA, prompt: `${base}\n\nThey asked this question: "${input?.question}"\nAnswer it like a caring astrologer who has really thought about their situation, in 5 sections: what's really behind this question for you; what your chart says about it (name the relevant placements and explain them simply); what your hand adds; what to keep in mind and the choices in front of you; what to do next, step by step. Each section: body of 170-230 words in 2-3 paragraphs (blank line between paragraphs) and a 1-2 sentence "tip". Title should restate the question briefly. Intro 4-5 sentences that show you understood the question; closing 4-5 reassuring sentences. If the question asks for a guaranteed prediction, medical, legal or financial advice, gently say astrology can't promise that and offer reflective guidance instead.` };
   }
   if (item === "milan") {
     const p = input?.partner || {};
@@ -100,7 +113,7 @@ ${chartSummary(partnerChart)}
 ${gunaLine}
 Mangal Dosha check — ${report.name}: ${doshaLine(mine)}. ${p.name}: ${doshaLine(theirs)}. (Traditionally, when both have it or neither has it, it is considered balanced.)
 
-Write a Kundli Milan compatibility reading for the two of them in 6 sections: what the Guna Milan score means for them (mention the strongest and weakest kootas), emotional bond (compare Moon signs and nakshatras), communication and daily life, love and attraction (Venus, Mars), family and long-term goals, and the Mangal Dosha result explained calmly. Each section 90-140 words. Be balanced and kind: show strengths and areas to work on. Never say the match is bad or doomed.`,
+Write a Kundli Milan compatibility reading for the two of them in 8 sections: your Guna Milan score in plain words (what the total means, the strongest and weakest kootas and what each means in daily life); your emotional bond (compare Moon signs and nakshatras); how you two talk, argue and make up; love, attraction and romance (Venus, Mars); daily life together (habits, money, chores, space); families, in-laws and traditions; the Mangal Dosha result explained calmly; how to make this relationship strong, with 3-4 things to do together. Use both names naturally, as if talking to the couple. Each section: body of 170-230 words in 2-3 paragraphs (blank line between paragraphs) and a 1-2 sentence "tip" for the couple. Intro and closing 4-5 sentences each. Be balanced and kind: show strengths and areas to work on. Never say the match is bad or doomed.`,
     };
   }
   return null;
@@ -136,7 +149,7 @@ export async function POST(request) {
     const built = await buildPrompt(item, report, purchase.input, lang);
     if (!built) return NextResponse.json({ error: "Unsupported item" }, { status: 400 });
 
-    const result = await callGeminiJSON(built.prompt, built.schema, { timeoutMs: 45000 });
+    const result = await callGeminiJSON(built.prompt, built.schema, { timeoutMs: 100000, generationConfig: { maxOutputTokens: 30000, temperature: 0.85 } });
     if (result?.quotaExceeded) {
       return NextResponse.json({ error: "We're getting a lot of requests right now. Please try again in a minute." }, { status: 429 });
     }
