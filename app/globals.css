@@ -2759,3 +2759,6 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
 .fr-share { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 18px 0; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--g2); background: linear-gradient(135deg, rgba(246, 215, 122, 0.12), rgba(246, 215, 122, 0.03)); }
 .fr-share b { display: block; font-family: "Rozha One", "Mukta", serif; font-size: 22px; color: var(--g); }
 .fr-share span { display: block; font-size: 14px; color: var(--mu); }
+.extras-share { margin: 0 0 18px; }
+.extras-share-btn { margin-top: 14px; }
+.fr-share button, .extras-share-btn { white-space: nowrap; border: 0; border-radius: 999px; padding: 11px 20px; font: 700 14px var(--sans, "Mukta"), sans-serif; cursor: pointer; }

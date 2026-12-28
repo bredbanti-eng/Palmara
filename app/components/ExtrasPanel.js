@@ -6,6 +6,7 @@ import { PRODUCT_COPY, UI } from "@/lib/productCopy";
 import { getLuckyCard } from "@/lib/lucky";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
 import { KOOTA_LABELS } from "@/lib/gunaMilan";
+import { shareStarCard, shareMilanCard } from "@/lib/shareCards";
 
 // <input type="time"> gives "18:05"; the chart code reads "6:05 PM".
 function to12(t) {
@@ -235,7 +236,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
           </p>
         )}
         {texts[key]?.error && <p className="extra-wait">{texts[key].error}</p>}
-        {texts[key]?.content && <ExtraContent item={item} c={texts[key].content} facts={texts[key].facts} u={u} lang={lang} />}
+        {texts[key]?.content && <ExtraContent item={item} c={texts[key].content} facts={texts[key].facts} u={u} lang={lang} onShareMilan={shareMilan} />}
         {texts[key]?.content && (
           <button className="lx-btn extra-btn extra-btn--ghost" onClick={() => downloadPdf(item, key)}>
             {u.download_pdf}
@@ -269,8 +270,22 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   // repeatable ones (question, milan, gift reading) can be bought again
   const singleWorth = ["love", "money", "career"].reduce((s, x) => s + PRODUCTS[x].price, 0);
 
+  const milanNames = [person.name, owned.inputs?.milan?.partner?.name];
+  const shareMilan = (facts) => shareMilanCard({ guna: facts?.guna, names: milanNames, lang });
+
   return (
     <div className="extras">
+      {chartOnly && person.chart?.nakshatra && (
+        <div className="fr-share extras-share">
+          <div>
+            <b>{u.star_card}</b>
+            <span>{u.star_card_line}</span>
+          </div>
+          <button className="fr-gold" onClick={() => shareStarCard({ chart: person.chart, lang })}>
+            {u.share_card}
+          </button>
+        </div>
+      )}
       {ownedExtras.length > 0 && (
         <section className="extras-block">
           <h3 className="extras-title">{u.extras_title}</h3>
@@ -352,7 +367,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
                       {texts[id].error} <button className="extra-link" onClick={() => { setOpenItem(null); setTimeout(() => openAi(id), 0); }}>{u.retry}</button>
                     </p>
                   )}
-                  {texts[id]?.content && <ExtraContent item={id} c={texts[id].content} facts={texts[id].facts} u={u} lang={lang} />}
+                  {texts[id]?.content && <ExtraContent item={id} c={texts[id].content} facts={texts[id].facts} u={u} lang={lang} onShareMilan={shareMilan} />}
                   {texts[id]?.content && (
                     <button className="lx-btn extra-btn extra-btn--ghost" onClick={() => downloadPdf(id)}>{u.download_pdf}</button>
                   )}
@@ -473,7 +488,7 @@ export default function ExtrasPanel({ reportId, lang: rawLang = "en", refreshKey
   );
 }
 
-function ExtraContent({ item, c, facts, u, lang }) {
+function ExtraContent({ item, c, facts, u, lang, onShareMilan }) {
   const dosha = (m) => (m ? `${m.present ? u.mangal_yes : u.mangal_no} (${u.mars_in} ${m.house})` : u.mangal_unknown);
   const tipLabel = item === "monthly" ? (lang === "hi" ? "इस महीने करें" : "This month") : lang === "hi" ? "इस हफ़्ते करें" : "Try this week";
   const bestLabel = lang === "hi" ? "किसके लिए सबसे अच्छा" : "Best for";
@@ -509,6 +524,11 @@ function ExtraContent({ item, c, facts, u, lang }) {
             <p className="fr-small">{[facts.guna.nadiDosha && u.nadi_dosha, facts.guna.bhakootDosha && u.bhakoot_dosha].filter(Boolean).join(" · ")}</p>
           )}
           <p className="fr-small">{u.guna_note}</p>
+          {onShareMilan && (
+            <button className="fr-gold extras-share-btn" onClick={() => onShareMilan(facts)}>
+              {u.share_score}
+            </button>
+          )}
         </div>
       )}
       {item === "milan" && facts && (
