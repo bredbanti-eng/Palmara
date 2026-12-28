@@ -23,6 +23,7 @@ import { generateReportPdf, generateReportPdfBase64 } from "@/lib/generateReport
 import { REPORT_SECTIONS } from "@/lib/reportSections";
 import { buildPalmSnapshot } from "@/lib/palmSnapshot";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
+import { track } from "@/lib/track";
 import { getTodaysUnlockCount } from "@/lib/socialProofCounter";
 import { useLang } from "./LangProvider";
 
@@ -213,6 +214,7 @@ export default function PalmUploader() {
       await waitForMinimumScanTime();
       URL.revokeObjectURL(objectUrl);
       setStatus("awaiting-details");
+      track("palm_uploaded");
     } catch (err) {
       console.error(err);
       await waitForMinimumScanTime();
@@ -257,6 +259,7 @@ export default function PalmUploader() {
       setChart(data.chart || null);
       setReportId(data.reportId);
       setStatus("result");
+      track("glimpse_shown");
     } catch (err) {
       console.error(err);
       setStatus("error");

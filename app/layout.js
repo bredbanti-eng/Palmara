@@ -1,5 +1,6 @@
 import "./globals.css";
 import { LangProvider } from "./components/LangProvider";
+import VisitorCount from "./components/VisitorCount";
 
 export const metadata = {
   title: "Palmara — Vedic Palm Readings",
@@ -19,6 +20,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <LangProvider>{children}</LangProvider>
+        <VisitorCount />
       </body>
     </html>
   );

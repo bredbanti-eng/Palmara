@@ -31,6 +31,13 @@ export default function PrivacyPage() {
               भुगतान Razorpay द्वारा सीधे संसाधित किया जाता है। हम आपका कार्ड या बैंक
               विवरण कभी नहीं देखते या संग्रहीत नहीं करते।
             </p>
+            <h2>वेबसाइट पर आने वालों की गिनती</h2>
+            <p>
+              हम Google Analytics का इस्तेमाल करते हैं, ताकि पता चले कि कितने लोग साइट
+              पर आते हैं, कहाँ से आते हैं और कौन से पेज देखते हैं। इसके लिए Google कुकी का
+              इस्तेमाल करता है। हम Google को आपका नाम, ईमेल, जन्म की जानकारी, हथेली की फ़ोटो,
+              सवाल या रिपोर्ट का लिंक नहीं भेजते।
+            </p>
             <h2>हम आपका डेटा नहीं बेचते</h2>
             <p>
               <strong>हम आपका व्यक्तिगत डेटा कभी किसी को नहीं बेचते, किराए पर नहीं देते,
@@ -70,6 +77,13 @@ export default function PrivacyPage() {
             <p>
               Payments are processed directly by Razorpay. We never see or store your
               card or bank details.
+            </p>
+            <h2>Counting visitors</h2>
+            <p>
+              We use Google Analytics to see how many people visit, where they come from
+              and which pages they open. Google uses cookies for this. We do not send
+              Google your name, email, birth details, palm photo, questions or the link
+              to your report.
             </p>
             <h2>We do not sell your data</h2>
             <p>
