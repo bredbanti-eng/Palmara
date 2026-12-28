@@ -455,12 +455,12 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
     g.textAlign = "center";
     g.fillStyle = "#f6d77a";
     g.font = '64px "Rozha One", serif';
-    g.fillText(lang === "hi" ? "पालमारा" : "Palmara", W / 2, 250);
+    g.fillText(lang === "hi" ? "पालमारा" : "Palmara", W / 2, 200);
     g.fillStyle = "#cdb991";
     g.font = '600 30px "Mukta", sans-serif';
-    g.fillText(u.archetype_eyebrow, W / 2, 305);
+    g.fillText(u.archetype_eyebrow, W / 2, 252);
     // element emblem
-    const cx = W / 2, cy = 560;
+    const cx = W / 2, cy = 470;
     const glow = g.createRadialGradient(cx, cy, 20, cx, cy, 230);
     glow.addColorStop(0, "rgba(246,215,122,.35)");
     glow.addColorStop(1, "rgba(246,215,122,0)");
@@ -510,13 +510,13 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
     // archetype name
     g.fillStyle = "#cdb991";
     g.font = '600 34px "Mukta", sans-serif';
-    g.fillText(u.i_am, W / 2, 830);
+    g.fillText(u.i_am, W / 2, 730);
     g.fillStyle = "#fbf1dc";
     g.font = `${lang === "hi" ? "700 120px" : "128px"} ${SERIF}`;
-    g.fillText(arch[lang].name, W / 2, 960);
+    g.fillText(arch[lang].name, W / 2, 855);
     g.fillStyle = "#f6d77a";
     g.font = '600 38px "Mukta", sans-serif';
-    g.fillText(arch[lang].traits, W / 2, 1035);
+    g.fillText(arch[lang].traits, W / 2, 930);
     // one line
     g.fillStyle = "#fbf1dc";
     g.font = `${lang === "hi" ? "500 40px" : "40px"} ${SERIF}`;
@@ -535,7 +535,7 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
       qs[0] = "“" + qs[0];
       qs[qs.length - 1] += "”";
     }
-    qs.forEach((l, i) => g.fillText(l, W / 2, 1135 + i * 56));
+    qs.forEach((l, i) => g.fillText(l, W / 2, 1025 + i * 56));
     // facts grid
     const facts = [
       [u.moon, chart?.moonSignIndex != null ? getRashiName(chart.moonSignIndex, lang) : "—"],
@@ -544,7 +544,7 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
       [u.lucky_number, lucky ? String(lucky.number) : "—"],
     ];
     facts.forEach(([k, v, hex], i) => {
-      const x = i % 2 ? W * 0.73 : W * 0.27, y = 1335 + Math.floor(i / 2) * 170;
+      const x = i % 2 ? W * 0.73 : W * 0.27, y = 1265 + Math.floor(i / 2) * 170;
       g.fillStyle = "rgba(255,240,210,.05)";
       g.strokeStyle = "rgba(246,215,122,.35)";
       g.lineWidth = 2;
@@ -574,10 +574,10 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
     });
     g.fillStyle = "#fbf1dc";
     g.font = `${lang === "hi" ? "700 46px" : "48px"} ${SERIF}`;
-    g.fillText(u.whats_yours, W / 2, H - 300);
+    g.fillText(u.whats_yours, W / 2, 1580);
     g.fillStyle = "#f6d77a";
     g.font = '700 40px "Mukta", sans-serif';
-    g.fillText("palmara.in", W / 2, H - 238);
+    g.fillText("palmara.in", W / 2, 1645);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const file = new File([blob], "my-palmara-card.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
