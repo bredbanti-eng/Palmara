@@ -83,6 +83,12 @@ export const FR_UI = {
       "This reading combines Samudrik Shastra (palmistry) with your sidereal (Lahiri) Vedic birth chart, calculated from your date, time and place of birth. It is offered for reflection and guidance, not as a guarantee of events or as medical, legal or financial advice.",
     download: "Download PDF",
     share: "Share my card",
+    share_story: "Share your Palm Archetype card on Instagram",
+    archetype_eyebrow: "MY PALM ARCHETYPE",
+    i_am: "I am",
+    whats_yours: "What's your palm type?",
+    lucky_colour: "Lucky colour",
+    lucky_number: "Lucky number",
     get_yours: "Get yours at palmara.in",
     my_reading: "MY PALM + VEDIC CHART",
     min: "min",
@@ -151,6 +157,12 @@ export const FR_UI = {
       "यह रीडिंग सामुद्रिक शास्त्र (हस्तरेखा) और आपकी निरयण (लाहिड़ी) वैदिक जन्म कुंडली को मिलाकर बनी है, जो आपकी जन्म तिथि, समय और स्थान से निकाली गई है। यह विचार और मार्गदर्शन के लिए है, किसी घटना की गारंटी या चिकित्सा, कानूनी या वित्तीय सलाह नहीं।",
     download: "PDF डाउनलोड करें",
     share: "मेरा कार्ड शेयर करें",
+    share_story: "अपना पाम आर्केटाइप कार्ड इंस्टाग्राम पर शेयर करें",
+    archetype_eyebrow: "मेरी हथेली का स्वभाव",
+    i_am: "मैं हूँ",
+    whats_yours: "आपका पाम टाइप क्या है?",
+    lucky_colour: "लकी रंग",
+    lucky_number: "लकी नंबर",
     get_yours: "अपना बनवाएँ palmara.in पर",
     my_reading: "मेरी हथेली + वैदिक कुंडली",
     min: "मिनट",
@@ -356,6 +368,14 @@ function DashaBar({ items, now, height = 46, colorOf, labelOf, hereLabel = "" })
   );
 }
 
+// Palm archetypes for the share card, from the traditional four hand types.
+const ARCHETYPE = {
+  earth: { en: { name: "The Builder", traits: "Steady · Practical · Loyal" }, hi: { name: "निर्माता", traits: "स्थिर · व्यावहारिक · वफ़ादार" } },
+  air: { en: { name: "The Thinker", traits: "Curious · Quick · Expressive" }, hi: { name: "विचारक", traits: "जिज्ञासु · तेज़ · बातूनी" } },
+  fire: { en: { name: "The Spark", traits: "Bold · Driven · Warm" }, hi: { name: "चिंगारी", traits: "निडर · जोशीला · गर्मजोश" } },
+  water: { en: { name: "The Feeler", traits: "Intuitive · Caring · Deep" }, hi: { name: "संवेदनशील मन", traits: "सहज · परवाह करने वाला · गहरा" } },
+};
+
 export default function FullReport({ report, full, lang: rawLang = "en", palmPhoto, onDownloadPdf, downloading }) {
   const lang = rawLang === "hi" ? "hi" : "en";
   const u = FR_UI[lang];
@@ -398,7 +418,10 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
   };
 
   async function shareCard() {
-    const W = 1080, H = 1350;
+    // 9:16 "Palm Archetype Card" for Instagram Stories. Built from this
+    // reading only: hand type, Moon sign, nakshatra, lucky colour/number and
+    // the one-line summary. No birth date, time, place or palm photo.
+    const W = 1080, H = 1920;
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H;
@@ -406,63 +429,155 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
     try {
       await document.fonts.ready;
     } catch {}
-    const bg = g.createRadialGradient(W / 2, H * 0.3, 60, W / 2, H / 2, H * 0.85);
-    bg.addColorStop(0, "#4a0d16");
-    bg.addColorStop(1, "#16070a");
+    const shape = ARCHETYPE[report.hand_shape] ? report.hand_shape : "earth";
+    const arch = ARCHETYPE[shape];
+    const SERIF = lang === "hi" ? '"Mukta", sans-serif' : '"Rozha One", serif';
+    const bg = g.createRadialGradient(W / 2, 640, 40, W / 2, 900, 1300);
+    bg.addColorStop(0, "#5a1220");
+    bg.addColorStop(0.55, "#2a0a10");
+    bg.addColorStop(1, "#120507");
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = "#d9a63a";
-    g.lineWidth = 4;
-    g.strokeRect(40, 40, W - 80, H - 80);
-    g.lineWidth = 1.5;
-    g.strokeRect(58, 58, W - 116, H - 116);
+    // stars
+    let seed = (report.seed || 7) * 9301;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(246,215,122,${0.15 + rnd() * 0.45})`;
+      g.beginPath();
+      g.arc(rnd() * W, rnd() * H, 1 + rnd() * 2.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = "rgba(217,166,58,.7)";
+    g.lineWidth = 3;
+    g.strokeRect(44, 44, W - 88, H - 88);
+    g.lineWidth = 1.2;
+    g.strokeRect(60, 60, W - 120, H - 120);
     g.textAlign = "center";
     g.fillStyle = "#f6d77a";
-    g.font = '70px "Rozha One", serif';
-    g.fillText("Palmara", W / 2, 170);
+    g.font = '64px "Rozha One", serif';
+    g.fillText(lang === "hi" ? "पालमारा" : "Palmara", W / 2, 250);
     g.fillStyle = "#cdb991";
     g.font = '600 30px "Mukta", sans-serif';
-    g.fillText(u.my_reading, W / 2, 225);
-    g.fillStyle = "#fbf1dc";
-    g.font = '92px "Rozha One", serif';
-    g.fillText(first, W / 2, 400);
-    const rows = [
-      [u.lagna, chart?.ascendantSignIndex != null ? getRashiName(chart.ascendantSignIndex, lang) : "—"],
-      [u.moon, chart?.moonSignIndex != null ? getRashiName(chart.moonSignIndex, lang) : "—"],
-      [u.nak, star?.name || "—"],
-      [u.hand, snapshot.handShape.label],
-    ];
-    rows.forEach(([k, v], i) => {
-      const x = i % 2 ? W * 0.72 : W * 0.28, y = 540 + Math.floor(i / 2) * 170;
-      g.strokeStyle = "rgba(246,215,122,.35)";
-      g.lineWidth = 2;
+    g.fillText(u.archetype_eyebrow, W / 2, 305);
+    // element emblem
+    const cx = W / 2, cy = 560;
+    const glow = g.createRadialGradient(cx, cy, 20, cx, cy, 230);
+    glow.addColorStop(0, "rgba(246,215,122,.35)");
+    glow.addColorStop(1, "rgba(246,215,122,0)");
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(cx, cy, 230, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#f6d77a";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(cx, cy, 150, 0, Math.PI * 2);
+    g.stroke();
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(cx, cy, 172, 0, Math.PI * 2);
+    g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const t = (i / 12) * Math.PI * 2;
       g.beginPath();
-      if (g.roundRect) g.roundRect(x - 200, y - 80, 400, 140, 24);
-      else g.rect(x - 200, y - 80, 400, 140);
+      g.moveTo(cx + Math.cos(t) * 172, cy + Math.sin(t) * 172);
+      g.lineTo(cx + Math.cos(t) * 188, cy + Math.sin(t) * 188);
       g.stroke();
-      g.fillStyle = "#cdb991";
-      g.font = '600 26px "Mukta", sans-serif';
-      g.fillText(k, x, y - 30);
-      g.fillStyle = "#f6d77a";
-      g.font = '50px "Rozha One", "Mukta", serif';
-      g.fillText(v, x, y + 35);
-    });
+    }
+    const up = shape === "fire" || shape === "air";
+    const r = 78;
+    g.lineWidth = 7;
+    g.lineJoin = "round";
+    g.beginPath();
+    if (up) {
+      g.moveTo(cx, cy - r);
+      g.lineTo(cx + r * 0.95, cy + r * 0.62);
+      g.lineTo(cx - r * 0.95, cy + r * 0.62);
+    } else {
+      g.moveTo(cx, cy + r);
+      g.lineTo(cx + r * 0.95, cy - r * 0.62);
+      g.lineTo(cx - r * 0.95, cy - r * 0.62);
+    }
+    g.closePath();
+    g.stroke();
+    if (shape === "air" || shape === "earth") {
+      const y = up ? cy + 5 : cy - 5;
+      g.beginPath();
+      g.moveTo(cx - r * 0.75, y);
+      g.lineTo(cx + r * 0.75, y);
+      g.stroke();
+    }
+    // archetype name
+    g.fillStyle = "#cdb991";
+    g.font = '600 34px "Mukta", sans-serif';
+    g.fillText(u.i_am, W / 2, 830);
+    g.fillStyle = "#fbf1dc";
+    g.font = `${lang === "hi" ? "700 120px" : "128px"} ${SERIF}`;
+    g.fillText(arch[lang].name, W / 2, 960);
     g.fillStyle = "#f6d77a";
-    g.font = '42px "Rozha One", "Mukta", serif';
+    g.font = '600 38px "Mukta", sans-serif';
+    g.fillText(arch[lang].traits, W / 2, 1035);
+    // one line
+    g.fillStyle = "#fbf1dc";
+    g.font = `${lang === "hi" ? "500 40px" : "40px"} ${SERIF}`;
     const words = String(full.oneLine || "").split(" ");
     const ls = [];
     let line = "";
     for (const w of words) {
-      if (g.measureText(line + " " + w).width > W - 220 && line) {
+      if (g.measureText(line + " " + w).width > W - 260 && line) {
         ls.push(line);
         line = w;
       } else line = line ? line + " " + w : w;
     }
     if (line) ls.push(line);
-    ls.slice(0, 3).forEach((l, i) => g.fillText(l, W / 2, 1000 + i * 58));
-    g.fillStyle = "#cdb991";
-    g.font = '600 30px "Mukta", sans-serif';
-    g.fillText(u.get_yours, W / 2, H - 110);
+    const qs = ls.slice(0, 3);
+    if (qs.length) {
+      qs[0] = "“" + qs[0];
+      qs[qs.length - 1] += "”";
+    }
+    qs.forEach((l, i) => g.fillText(l, W / 2, 1135 + i * 56));
+    // facts grid
+    const facts = [
+      [u.moon, chart?.moonSignIndex != null ? getRashiName(chart.moonSignIndex, lang) : "—"],
+      [u.nak, star?.name || "—"],
+      [u.lucky_colour, lucky ? lucky.colour[lang] : "—", lucky?.hex],
+      [u.lucky_number, lucky ? String(lucky.number) : "—"],
+    ];
+    facts.forEach(([k, v, hex], i) => {
+      const x = i % 2 ? W * 0.73 : W * 0.27, y = 1335 + Math.floor(i / 2) * 170;
+      g.fillStyle = "rgba(255,240,210,.05)";
+      g.strokeStyle = "rgba(246,215,122,.35)";
+      g.lineWidth = 2;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x - 215, y - 75, 430, 150, 26);
+      else g.rect(x - 215, y - 75, 430, 150);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#cdb991";
+      g.font = '600 26px "Mukta", sans-serif';
+      g.fillText(k, x, y - 25);
+      let size = 46;
+      g.font = `${size}px "Rozha One", "Mukta", serif`;
+      while (g.measureText(v).width > (hex ? 330 : 390) && size > 26) g.font = `${(size -= 2)}px "Rozha One", "Mukta", serif`;
+      const tw = g.measureText(v).width;
+      if (hex) {
+        g.fillStyle = hex;
+        g.beginPath();
+        g.arc(x - tw / 2 - 26, y + 25, 15, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#f6d77a";
+        g.fillText(v, x + 16, y + 40);
+      } else {
+        g.fillStyle = "#f6d77a";
+        g.fillText(v, x, y + 40);
+      }
+    });
+    g.fillStyle = "#fbf1dc";
+    g.font = `${lang === "hi" ? "700 46px" : "48px"} ${SERIF}`;
+    g.fillText(u.whats_yours, W / 2, H - 300);
+    g.fillStyle = "#f6d77a";
+    g.font = '700 40px "Mukta", sans-serif';
+    g.fillText("palmara.in", W / 2, H - 238);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const file = new File([blob], "my-palmara-card.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -575,6 +690,15 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
           </div>
         )}
         {full.oneLine && <div className="fr-quote">“{full.oneLine}”</div>}
+        <div className="fr-share">
+          <div>
+            <b>{(ARCHETYPE[report.hand_shape] || ARCHETYPE.earth)[lang].name}</b>
+            <span>{u.share_story}</span>
+          </div>
+          <button className="fr-gold" onClick={shareCard}>
+            {u.share}
+          </button>
+        </div>
       </section>
 
       {/* palm */}
