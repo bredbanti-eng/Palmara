@@ -572,12 +572,18 @@ export default function FullReport({ report, full, lang: rawLang = "en", palmPho
         g.fillText(v, x, y + 40);
       }
     });
+    g.strokeStyle = "rgba(246,215,122,.35)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(W / 2 - 160, 1640);
+    g.lineTo(W / 2 + 160, 1640);
+    g.stroke();
     g.fillStyle = "#fbf1dc";
     g.font = `${lang === "hi" ? "700 46px" : "48px"} ${SERIF}`;
-    g.fillText(u.whats_yours, W / 2, 1580);
+    g.fillText(u.whats_yours, W / 2, 1730);
     g.fillStyle = "#f6d77a";
     g.font = '700 40px "Mukta", sans-serif';
-    g.fillText("palmara.in", W / 2, 1645);
+    g.fillText("palmara.in", W / 2, 1795);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const file = new File([blob], "my-palmara-card.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
