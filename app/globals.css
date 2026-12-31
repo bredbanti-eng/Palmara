@@ -2799,3 +2799,39 @@ html:has(.theme-dark), body:has(.theme-dark) { background: #160709; }
   .lx-badge { top: 8px; left: 8px; font-size: 0.7rem; padding: 3px 8px; }
   .lx-soon { font-size: 0.8rem; }
 }
+
+/* Login and My Palmara */
+.lg-short { display: none; }
+.acct { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: 12px; border: 1px solid rgba(246, 215, 122, 0.45); border-radius: 50%; background: rgba(0, 0, 0, 0.25); color: #f6d77a; }
+.acct svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.acct.is-on { background: #f6d77a; color: #4a0d16; }
+.header-inner .rm, .header-inner .acct { margin-right: 0; }
+.acct-page h1 { margin: 0 0 6px; font-size: clamp(28px, 7vw, 40px); }
+.acct-login { max-width: 440px; margin: 24px auto !important; padding: 28px 22px !important; }
+.acct-top { padding: 20px 2px 4px; }
+.fr .acct-sub { margin: 0 0 18px; color: var(--mu); font-size: 15px; line-height: 1.6; text-align: left; overflow-wrap: anywhere; }
+.fr .acct-sub.fr-center { text-align: center; }
+.fr a.acct-google { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; border-radius: 999px; background: #fff; color: #1f1f1f; font: 600 1rem var(--sans); text-decoration: none; }
+.acct-google svg { width: 20px; height: 20px; }
+.fr .acct-or { margin: 14px 0; text-align: center; color: var(--mu); }
+.buy-field .acct-code { text-align: center; font-size: 24px; letter-spacing: 0.35em; }
+.acct-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 10px; }
+.acct-row button { min-height: 44px; border: 0; background: none; color: var(--g); font: 500 0.95rem var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.fr .acct-list, .fr .acct-list li { text-align: left; }
+.acct-list { list-style: none; margin: 0; padding: 0; }
+.acct-list a { display: flex; text-align: left; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ln); color: var(--cr); text-decoration: none; }
+.acct-list b { display: block; font-weight: 600; line-height: 1.4; }
+.acct-list small { color: var(--mu); font-size: 14px; }
+.acct-list em { flex: none; color: var(--g); font-style: normal; }
+.acct-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--g); }
+.acct-ok { color: #9fd8ad; }
+@media (max-width: 640px) {
+  .lg-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lg-short { display: inline; }
+  .rm, .acct { margin-right: 6px; }
+  .header-inner { gap: 6px; }
+  .rm-btn { padding: 0 9px; gap: 4px; font-size: 0.8rem; }
+  .lx-header .lx-lang button { min-width: 36px; }
+  .lang-toggle button, .theme-dark .lang-toggle button { min-width: 36px; }
+  .lx-wordmark, .theme-dark .wordmark { font-size: 1.4rem; }
+}

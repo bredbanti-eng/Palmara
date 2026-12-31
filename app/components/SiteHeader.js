@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AccountLink from "./AccountLink";
 import ReadingsMenu from "./ReadingsMenu";
 import { useLang } from "./LangProvider";
 
@@ -13,6 +14,7 @@ export default function SiteHeader() {
           {tr("brand")}
         </Link>
         <ReadingsMenu />
+        <AccountLink />
         <div className="lang-toggle" role="group" aria-label="Language">
           <button
             type="button"
@@ -20,7 +22,7 @@ export default function SiteHeader() {
             aria-pressed={lang === "en"}
             onClick={() => setLang("en")}
           >
-            English
+            <span className="lg-long">English</span><span className="lg-short" aria-hidden="true">EN</span>
           </button>
           <button
             type="button"
@@ -28,7 +30,7 @@ export default function SiteHeader() {
             aria-pressed={lang === "hi"}
             onClick={() => setLang("hi")}
           >
-            हिंदी
+            <span className="lg-long">हिंदी</span><span className="lg-short" aria-hidden="true">हिं</span>
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { useLang } from "../../components/LangProvider";
 import Link from "next/link";
 import { PRODUCTS, STANDALONE, BUMPS } from "@/lib/products";
 import { PRODUCT_COPY } from "@/lib/productCopy";
+import { useSavedDetails } from "@/lib/useSavedDetails";
 import { useRazorpayCheckout } from "@/lib/useRazorpayCheckout";
 
 function to12(t) {
@@ -117,6 +118,8 @@ export default function BuyPage({ params }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [bumpOn, setBumpOn] = useState(false);
+  // Logged in: fill the form, but never over something already typed.
+  useSavedDetails((a) => setMe((m) => ({ name: m.name || a.name, email: m.email || a.email, dob: m.dob || a.dob, time: m.time || a.time, place: m.place || a.place })));
   const checkout = useRazorpayCheckout({ reportId: null, name: me.name });
 
   if (!STANDALONE.includes(item)) {

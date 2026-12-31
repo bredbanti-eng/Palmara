@@ -37,8 +37,8 @@ export default function ReadingsMenu() {
             <b>₹{r.price}</b>
           </Link>
         ))}
-        <Link href="/my-readings" className="rm-mine" onClick={() => setOpen(false)}>
-          {lang === "hi" ? "मेरी रीडिंग खोजें" : "Find my readings"}
+        <Link href="/account" className="rm-mine" onClick={() => setOpen(false)}>
+          {lang === "hi" ? "मेरी रीडिंग" : "My readings"}
         </Link>
       </nav>
     </div>

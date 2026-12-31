@@ -42,7 +42,7 @@ export default function SiteFooter({ creators = false }) {
             <Link href="/privacy">{lang === "hi" ? "गोपनीयता नीति" : "Privacy Policy"}</Link>
             <Link href="/refund">{lang === "hi" ? "धनवापसी नीति" : "Refund Policy"}</Link>
             <Link href="/contact">{tr("nav_contact")}</Link>
-            <Link href="/my-readings">{lang === "hi" ? "मेरी रीडिंग" : "My readings"}</Link>
+            <Link href="/account">{lang === "hi" ? "मेरी रीडिंग" : "My readings"}</Link>
           </nav>
           <div className="footer-social">
             {SOCIAL.map((s) => (

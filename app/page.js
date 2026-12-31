@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import LandingMotion from "./components/LandingMotion";
+import AccountLink from "./components/AccountLink";
 import ReadingsMenu from "./components/ReadingsMenu";
 import HandScroll from "./components/HandScroll";
 import { WhyAstrology, KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
@@ -41,13 +42,14 @@ export default function LandingPage() {
             {tr("brand")}
           </Link>
           <ReadingsMenu />
+          <AccountLink />
           <div className={`lx-lang ${lang === "hi" ? "is-hi" : ""}`} role="group" aria-label="Language">
             <span className="lx-lang-pill" aria-hidden="true" />
             <button type="button" className={lang === "en" ? "active" : ""} aria-pressed={lang === "en"} onClick={() => switchLang("en")}>
-              English
+              <span className="lg-long">English</span><span className="lg-short" aria-hidden="true">EN</span>
             </button>
             <button type="button" className={lang === "hi" ? "active" : ""} aria-pressed={lang === "hi"} onClick={() => switchLang("hi")}>
-              हिंदी
+              <span className="lg-long">हिंदी</span><span className="lg-short" aria-hidden="true">हिं</span>
             </button>
           </div>
         </div>

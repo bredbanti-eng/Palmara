@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "./LangProvider";
+import { useSavedDetails } from "@/lib/useSavedDetails";
 
 function to12Hour(time24) {
   const [hStr, mStr] = time24.split(":");
@@ -19,6 +20,15 @@ export default function BirthDetailsForm({ onSubmit }) {
   const [time, setTime] = useState("");
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [place, setPlace] = useState("");
+
+  // Logged in: fill the form, but never over something already typed.
+  useSavedDetails((a) => {
+    setName((v) => v || a.name);
+    setEmail((v) => v || a.email);
+    setDob((v) => v || a.dob);
+    setTime((v) => v || a.time);
+    setPlace((v) => v || a.place);
+  });
 
   function handleSubmit(e) {
     e.preventDefault();

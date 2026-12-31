@@ -26,6 +26,12 @@ export default function PrivacyPage() {
               वर्गीकरण, और आपकी रीडिंग का पाठ — ये हमारे डेटाबेस में सुरक्षित रूप से
               संग्रहीत होते हैं ताकि आप अपनी रीडिंग एक्सेस कर सकें।
             </p>
+            <h2>आपका अकाउंट</h2>
+            <p>
+              अगर आप लॉगिन करते हैं, तो हम आपका ईमेल और आपकी सेव की हुई जन्म जानकारी तब तक रखते
+              हैं, जब तक आप उसे हटाने के लिए न कहें। Google से लॉगिन करने पर हमें Google से आपका
+              नाम और ईमेल मिलता है, और कुछ नहीं। लॉगिन याद रखने के लिए हम एक कुकी का इस्तेमाल करते हैं।
+            </p>
             <h2>भुगतान डेटा</h2>
             <p>
               भुगतान Razorpay द्वारा सीधे संसाधित किया जाता है। हम आपका कार्ड या बैंक
@@ -46,7 +52,7 @@ export default function PrivacyPage() {
             </p>
             <h2>डेटा प्रतिधारण</h2>
             <p>
-              आपका डेटा 30 दिनों से अधिक समय तक संग्रहीत नहीं रखा जाता है।
+              हम आपकी रीडिंग और जानकारी इसलिए रखते हैं, ताकि आप उन्हें बाद में भी खोल सकें। आप जब चाहें, उन्हें हटाने के लिए कह सकते हैं।
             </p>
             <h2>डेटा हटाना</h2>
             <p>
@@ -73,6 +79,12 @@ export default function PrivacyPage() {
               hand-shape classification, and your reading text — stored securely in our
               database so your reading can be retrieved.
             </p>
+            <h2>Your account</h2>
+            <p>
+              If you log in, we keep your email and the birth details you save until you ask
+              us to delete them. If you log in with Google, we use only your name and email
+              from Google. We use one cookie to keep you logged in.
+            </p>
             <h2>Payment data</h2>
             <p>
               Payments are processed directly by Razorpay. We never see or store your
@@ -93,7 +105,8 @@ export default function PrivacyPage() {
             </p>
             <h2>Data retention</h2>
             <p>
-              Your data is not retained for more than 30 days.
+              We keep your readings and details so you can open them again later. You can ask
+              us to delete them at any time.
             </p>
             <h2>Deleting your data</h2>
             <p>
