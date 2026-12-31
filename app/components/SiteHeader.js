@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ReadingsMenu from "./ReadingsMenu";
 import { useLang } from "./LangProvider";
 
 export default function SiteHeader() {
@@ -11,6 +12,7 @@ export default function SiteHeader() {
         <Link href="/" className="wordmark">
           {tr("brand")}
         </Link>
+        <ReadingsMenu />
         <div className="lang-toggle" role="group" aria-label="Language">
           <button
             type="button"

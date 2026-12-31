@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
+import { READINGS } from "@/lib/readings";
 
 // Scroll-driven hero: a photoreal palm (150 frames in 10 sprite sheets) turns
 // as you scroll, and gold light traces the heart, head, life and fate lines.
@@ -10,7 +11,7 @@ import { useLang } from "./LangProvider";
 const A = "/hero/";
 
 export default function HandScroll() {
-  const { tr } = useLang();
+  const { lang, tr } = useLang();
   const trackRef = useRef(null);
 
   useEffect(() => {
@@ -257,6 +258,11 @@ export default function HandScroll() {
           <h1>{tr("landing_headline")}</h1>
           <p>{tr("hs_c0_body")}</p>
           <Link className="lx-btn" href="/get-reading">{tr("landing_cta")}</Link>
+          <nav className="hs-row" aria-label={lang === "hi" ? "सभी रीडिंग" : "All readings"}>
+            {READINGS.map((r) => (
+              <Link key={r.id} href={r.href}>{lang === "hi" ? r.hi : r.en} <b>₹{r.price}</b></Link>
+            ))}
+          </nav>
         </section>
         <section className="hs-copy" data-hs="c1">
           <h2>{tr("hs_c1_title")}</h2>

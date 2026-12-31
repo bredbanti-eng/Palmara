@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import SiteFooter from "./components/SiteFooter";
 import LandingMotion from "./components/LandingMotion";
+import ReadingsMenu from "./components/ReadingsMenu";
 import HandScroll from "./components/HandScroll";
 import { WhyAstrology, KundliSection, InsideReport, HandQuiz, WhyPalmara, Reviews, Faq } from "./components/LandingSections";
 import { useLang } from "./components/LangProvider";
@@ -39,6 +40,7 @@ export default function LandingPage() {
           <Link href="/" className="lx-wordmark" aria-label={tr("brand")}>
             {tr("brand")}
           </Link>
+          <ReadingsMenu />
           <div className={`lx-lang ${lang === "hi" ? "is-hi" : ""}`} role="group" aria-label="Language">
             <span className="lx-lang-pill" aria-hidden="true" />
             <button type="button" className={lang === "en" ? "active" : ""} aria-pressed={lang === "en"} onClick={() => switchLang("en")}>
